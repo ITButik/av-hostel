@@ -6,166 +6,301 @@
     Title="School Configuration"
     BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="24">
+    <Grid RowDefinitions="*,Auto">
 
-            <!-- School Information -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="School Information" Style="{StaticResource SettingsGroupTitle}"/>
-                <Border Style="{StaticResource CardBorder}" Padding="0">
-                    <VerticalStackLayout>
+        <!-- ── Scrollable form ── -->
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="16" Spacing="24">
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="School Name" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="AV Public School" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                <!-- Logo / Initials placeholder -->
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,8,0,0">
+                    <Border
+                        WidthRequest="80" HeightRequest="80"
+                        BackgroundColor="{StaticResource PrimaryContainer}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 20"
+                        HorizontalOptions="Center">
+                        <Label
+                            Text="AV"
+                            FontSize="28"
+                            FontAttributes="Bold"
+                            TextColor="{StaticResource Primary}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"/>
+                    </Border>
+                    <Label
+                        Text="School Logo"
+                        FontSize="12"
+                        TextColor="{StaticResource TextTertiary}"
+                        HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+
+                <!-- ── School Information ── -->
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="SCHOOL INFORMATION" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <!-- Name (required) -->
+                    <VerticalStackLayout Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="School Name" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="Required" FontSize="11" TextColor="{StaticResource Danger}"/>
                         </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Address" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="123, School Road, City — 110001" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Principal" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="Dr. Rajesh Sharma" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Contact &amp; Email" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="+91 98765 43210  •  info@avschool.edu" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry
+                                Text="{Binding Name, Mode=TwoWay}"
+                                Placeholder="Enter school name"
+                                ReturnType="Next"/>
+                        </Border>
                     </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
 
-            <!-- Academic Year -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Academic Year" Style="{StaticResource SettingsGroupTitle}"/>
-                <Border Style="{StaticResource CardBorder}" Padding="0">
-                    <VerticalStackLayout>
+                    <!-- Registration Number -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Registration Number" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry
+                                Text="{Binding RegistrationNumber, Mode=TwoWay}"
+                                Placeholder="e.g. REG/2010/001"
+                                ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Current Academic Year" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="2025 – 2026" Style="{StaticResource SettingsItemSubLabel}"/>
+                    <!-- Board Affiliation -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Board Affiliation" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                            <Picker
+                                Title="Select board"
+                                SelectedItem="{Binding BoardAffiliation, Mode=TwoWay}">
+                                <Picker.ItemsSource>
+                                    <x:Array Type="{x:Type x:String}">
+                                        <x:String>CBSE</x:String>
+                                        <x:String>ICSE</x:String>
+                                        <x:String>State Board</x:String>
+                                        <x:String>IB</x:String>
+                                        <x:String>Other</x:String>
+                                    </x:Array>
+                                </Picker.ItemsSource>
+                            </Picker>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Principal -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Principal" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry
+                                Text="{Binding Principal, Mode=TwoWay}"
+                                Placeholder="Principal's full name"
+                                ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Phone + Email row -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Phone" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry
+                                    Text="{Binding Phone, Mode=TwoWay}"
+                                    Placeholder="+91 98765 43210"
+                                    Keyboard="Telephone"
+                                    ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Email" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry
+                                    Text="{Binding Email, Mode=TwoWay}"
+                                    Placeholder="info@school.edu"
+                                    Keyboard="Email"
+                                    ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Website -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Website" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry
+                                Text="{Binding Website, Mode=TwoWay}"
+                                Placeholder="https://www.school.edu"
+                                Keyboard="Url"
+                                ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- ── Address ── -->
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="ADDRESS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Street Address" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="14,8">
+                            <Editor
+                                Text="{Binding Address, Mode=TwoWay}"
+                                Placeholder="Street address"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="80"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- City + State row -->
+                    <Grid ColumnDefinitions="*,12,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="City" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry
+                                    Text="{Binding City, Mode=TwoWay}"
+                                    Placeholder="City"
+                                    ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="State" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry
+                                    Text="{Binding State, Mode=TwoWay}"
+                                    Placeholder="State"
+                                    ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Pin Code -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Pin Code" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry
+                                Text="{Binding PinCode, Mode=TwoWay}"
+                                Placeholder="110001"
+                                Keyboard="Numeric"
+                                MaxLength="6"
+                                ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- ── Academic Year (read-only) ── -->
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="ACADEMIC YEAR" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="16">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label
+                                    Text="{Binding CurrentYearName}"
+                                    FontSize="18"
+                                    FontAttributes="Bold"
+                                    TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label
+                                    Text="{Binding AcademicYearRange}"
+                                    FontSize="13"
+                                    TextColor="{StaticResource TextSecondary}"/>
                             </VerticalStackLayout>
                             <Border Grid.Column="1" Style="{StaticResource BadgeSuccess}" VerticalOptions="Center">
-                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                                <Label Text="Current" Style="{StaticResource BadgeTextSuccess}"/>
                             </Border>
                         </Grid>
+                    </Border>
+                </VerticalStackLayout>
 
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                <!-- ── Notifications ── -->
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="NOTIFICATIONS" Style="{StaticResource SettingsGroupTitle}"/>
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Classes Offered" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="Class I – XII" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <VerticalStackLayout>
 
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                            <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Fee Due Reminder" Style="{StaticResource SettingsItemLabel}"/>
+                                    <Label Text="Alert 3 days before fee due date" Style="{StaticResource SettingsItemSubLabel}"/>
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding FeeReminderEnabled, Mode=TwoWay}"
+                                        VerticalOptions="Center"/>
+                            </Grid>
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Sections per Class" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="A, B, C" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
+                            <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
 
-                    </VerticalStackLayout>
-                </Border>
+                            <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="SMS Alerts" Style="{StaticResource SettingsItemLabel}"/>
+                                    <Label Text="Send SMS for receipts and admissions" Style="{StaticResource SettingsItemSubLabel}"/>
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1"
+                                        IsToggled="{Binding SmsAlertsEnabled, Mode=TwoWay}"
+                                        VerticalOptions="Center"/>
+                            </Grid>
+
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Bottom padding -->
+                <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+
             </VerticalStackLayout>
+        </ScrollView>
 
-            <!-- Fee Structure -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Fee Structure" Style="{StaticResource SettingsGroupTitle}"/>
-                <Border Style="{StaticResource CardBorder}" Padding="0">
-                    <VerticalStackLayout>
+        <!-- ── Sticky bottom bar ── -->
+        <Grid Grid.Row="1"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+              Padding="16,12,16,16"
+              RowDefinitions="Auto,Auto">
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Tuition Fee (per month)" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="₹3,500 – ₹6,000 (varies by class)" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
+            <!-- Status message – success -->
+            <Border Grid.Row="0"
+                    IsVisible="{Binding IsSuccessVisible}"
+                    BackgroundColor="{StaticResource SuccessLight}"
+                    Margin="0,0,0,10"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,8">
+                <Label
+                    Text="{Binding StatusMessage}"
+                    FontSize="13"
+                    TextColor="{StaticResource SuccessDark}"/>
+            </Border>
 
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+            <!-- Status message – error -->
+            <Border Grid.Row="0"
+                    IsVisible="{Binding IsErrorVisible}"
+                    BackgroundColor="{StaticResource DangerLight}"
+                    Margin="0,0,0,10"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,8">
+                <Label
+                    Text="{Binding StatusMessage}"
+                    FontSize="13"
+                    TextColor="{StaticResource DangerDark}"/>
+            </Border>
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Hostel Fee (per month)" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="₹8,500 (boarding + meals)" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
+            <!-- Save button + spinner -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="Save Changes"
+                        Command="{Binding SaveCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        FontSize="15"
+                        HeightRequest="50"/>
+                <ActivityIndicator
+                    Grid.Column="1"
+                    IsRunning="{Binding IsBusy}"
+                    IsVisible="{Binding IsBusy}"
+                    Color="{StaticResource Primary}"
+                    WidthRequest="32"
+                    HeightRequest="32"
+                    VerticalOptions="Center"/>
+            </Grid>
 
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+        </Grid>
 
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Late Fee Penalty" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="₹50 per day after due date" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
-                    </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
-
-            <!-- Notifications -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Notifications" Style="{StaticResource SettingsGroupTitle}"/>
-                <Border Style="{StaticResource CardBorder}" Padding="0">
-                    <VerticalStackLayout>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Fee Due Reminder" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="3 days before due date" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Switch Grid.Column="1" IsToggled="True" VerticalOptions="Center"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="SMS Alerts" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="For fee receipts and admissions" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Switch Grid.Column="1" IsToggled="False" VerticalOptions="Center"/>
-                        </Grid>
-
-                    </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
-
-            <BoxView HeightRequest="8" BackgroundColor="Transparent"/>
-
-        </VerticalStackLayout>
-    </ScrollView>
-
+    </Grid>
 </ContentPage>
