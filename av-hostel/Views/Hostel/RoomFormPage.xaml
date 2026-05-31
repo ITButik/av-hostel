@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Hostel.RoomFormPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:av_hostel.ViewModels.Hostel"
+    Title="{Binding PageTitle}"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="16" Spacing="14">
+
+                <Label Text="ROOM DETAILS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                <!-- Floor + Room Number row -->
+                <Grid ColumnDefinitions="*,10,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Floor" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                        </Grid>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding FloorText, Mode=TwoWay}"
+                                   Placeholder="e.g. 1"
+                                   Keyboard="Numeric"
+                                   MaxLength="2"
+                                   ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Room Number" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                        </Grid>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding RoomNumber, Mode=TwoWay}"
+                                   Placeholder="e.g. 101"
+                                   ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Type + Capacity row -->
+                <Grid ColumnDefinitions="*,10,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="Room Type" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                            <Picker Title="Select type"
+                                    ItemsSource="{Binding Source={x:Static vm:RoomFormViewModel.RoomTypeOptions}}"
+                                    SelectedItem="{Binding SelectedType, Mode=TwoWay}"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Capacity" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                        </Grid>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding CapacityText, Mode=TwoWay}"
+                                   Placeholder="e.g. 4"
+                                   Keyboard="Numeric"
+                                   MaxLength="2"
+                                   ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Notes -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Notes (optional)" Style="{StaticResource FieldLabel}"/>
+                    <Border Style="{StaticResource FormFieldBorder}" Padding="14,8">
+                        <Editor Text="{Binding Notes, Mode=TwoWay}"
+                                Placeholder="Any notes about this room"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="60"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Active -->
+                <Border Style="{StaticResource CardBorder}" Padding="16,14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Active" Style="{StaticResource SettingsItemLabel}"/>
+                            <Label Text="Inactive rooms won't appear in allocation"
+                                   Style="{StaticResource SettingsItemSubLabel}"/>
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding IsActive, Mode=TwoWay}"
+                                VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+
+                <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom bar -->
+        <Grid Grid.Row="1"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+              Padding="16,10,16,16" RowDefinitions="Auto,Auto">
+
+            <Border Grid.Row="0" IsVisible="{Binding HasStatus}"
+                    Margin="0,0,0,8" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="12,8">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BackgroundColor" Value="{StaticResource SuccessLight}"/>
+                        <Style.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSuccess}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource DangerLight}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Label Text="{Binding StatusMessage}" FontSize="13">
+                    <Label.Style>
+                        <Style TargetType="Label">
+                            <Setter Property="TextColor" Value="{StaticResource SuccessDark}"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsSuccess}" Value="False">
+                                    <Setter Property="TextColor" Value="{StaticResource DangerDark}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Label.Style>
+                </Label>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Button Grid.Column="0" Text="Save Room"
+                        Command="{Binding SaveCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        HeightRequest="50"/>
+                <ActivityIndicator Grid.Column="1"
+                                   IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}"
+                                   WidthRequest="32" HeightRequest="32" VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+    </Grid>
+</ContentPage>

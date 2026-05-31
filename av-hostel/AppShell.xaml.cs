@@ -1,4 +1,5 @@
 using av_hostel.Views.Fees;
+using av_hostel.Views.Hostel;
 using av_hostel.Views.Students;
 
 namespace av_hostel;
@@ -16,5 +17,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("feestructureform", typeof(FeeStructureFormPage));
         Routing.RegisterRoute("feecollection",    typeof(FeeCollectionPage));
         Routing.RegisterRoute("feereceipt",       typeof(FeeReceiptPage));
+
+        Routing.RegisterRoute("roomform",         typeof(RoomFormPage));
+        Routing.RegisterRoute("allocationform",   typeof(AllocationFormPage));
     }
 }

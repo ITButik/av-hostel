@@ -423,6 +423,22 @@ public class DatabaseService
     public Task<List<Room>> GetRoomsByFloorAsync(int floor) =>
         Db.Table<Room>().Where(r => r.IsActive && r.Floor == floor).OrderBy(r => r.RoomNumber).ToListAsync();
 
+    public async Task<Room?> GetRoomAsync(int id) =>
+        await Db.Table<Room>().Where(r => r.Id == id).FirstOrDefaultAsync();
+
+    /// <summary>All rooms (including inactive), ordered by floor then room number.</summary>
+    public Task<List<Room>> GetAllRoomsAsync() =>
+        Db.Table<Room>().OrderBy(r => r.Floor).ThenBy(r => r.RoomNumber).ToListAsync();
+
+    public async Task<HostelBlock> GetOrCreateDefaultBlockAsync()
+    {
+        var block = await Db.Table<HostelBlock>().FirstOrDefaultAsync();
+        if (block != null) return block;
+        var newBlock = new HostelBlock { Name = "Hostel", Type = HostelType.Mixed, IsActive = true };
+        await Db.InsertAsync(newBlock);
+        return newBlock;
+    }
+
     public Task<int> SaveRoomAsync(Room room) =>
         room.Id == 0 ? Db.InsertAsync(room) : Db.UpdateAsync(room);
 
@@ -454,6 +470,20 @@ public class DatabaseService
         Db.Table<HostelAllotment>()
           .Where(a => a.RoomId == roomId && a.IsActive)
           .CountAsync();
+
+    public async Task<HostelAllotment?> GetAllotmentAsync(int id) =>
+        await Db.Table<HostelAllotment>().Where(a => a.Id == id).FirstOrDefaultAsync();
+
+    public async Task<bool> IsBedOccupiedAsync(int roomId, string? bedNumber, int? excludeAllotmentId = null)
+    {
+        if (string.IsNullOrWhiteSpace(bedNumber)) return false;
+        var list = await Db.Table<HostelAllotment>()
+                            .Where(a => a.RoomId == roomId && a.IsActive)
+                            .ToListAsync();
+        if (excludeAllotmentId.HasValue)
+            list = list.Where(a => a.Id != excludeAllotmentId.Value).ToList();
+        return list.Any(a => a.BedNumber == bedNumber.Trim());
+    }
 
     public Task<int> SaveHostelAllotmentAsync(HostelAllotment allotment) =>
         allotment.Id == 0 ? Db.InsertAsync(allotment) : Db.UpdateAsync(allotment);
