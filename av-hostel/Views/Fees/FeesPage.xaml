@@ -1,184 +1,303 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="av_hostel.Views.Fees.FeesPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:av_hostel.ViewModels.Fees"
     Title="Fee Management"
     BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
-        <!-- Summary Cards -->
-        <ScrollView Grid.Row="0" Orientation="Horizontal" Padding="16,14,16,0" HorizontalScrollBarVisibility="Never">
-            <HorizontalStackLayout Spacing="12">
+        <!-- ── Dashboard Stats ── -->
+        <Grid Grid.Row="0" Padding="16,14,16,0" RowDefinitions="Auto,8,Auto" ColumnDefinitions="*,8,*">
 
-                <Border Style="{StaticResource StatCardBorder}"
-                        BackgroundColor="{StaticResource SuccessLight}"
-                        WidthRequest="150">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Collected" Style="{StaticResource StatLabel}"/>
-                        <Label Text="₹3,42,500" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Success}"/>
-                        <Label Text="This month" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
-                    </VerticalStackLayout>
+            <!-- Today -->
+            <Border Grid.Row="0" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource PrimaryContainer}" Padding="14,12">
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="{Binding TodayCollection}" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Primary}"/>
+                    <Label Text="Today's Collection" FontSize="11" TextColor="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- This Month -->
+            <Border Grid.Row="0" Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource InfoLight}" Padding="14,12">
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="{Binding MonthCollection}" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Info}"/>
+                    <Label Text="This Month" FontSize="11" TextColor="{StaticResource Info}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Pending -->
+            <Border Grid.Row="2" Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource WarningLight}" Padding="14,12">
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="{Binding TotalPending}" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Warning}"/>
+                    <Label Text="Total Pending" FontSize="11" TextColor="{StaticResource Warning}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Defaulters -->
+            <Border Grid.Row="2" Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                    BackgroundColor="{StaticResource DangerLight}" Padding="14,12">
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="{Binding DefaulterCount}" FontSize="20" FontAttributes="Bold"
+                           TextColor="{StaticResource Danger}"/>
+                    <Label Text="Defaulters" FontSize="11" TextColor="{StaticResource Danger}"/>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- ── Collect Fee Button ── -->
+        <Button Grid.Row="1"
+                Text="Collect Fee"
+                Margin="16,12,16,0"
+                HeightRequest="52"
+                FontSize="16"
+                Command="{Binding CollectFeeCommand}"/>
+
+        <!-- ── Tab strip ── -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" Padding="16,10,16,0"
+                    HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8">
+
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsStructuresTab}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="Fee Structures" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsStructuresTab}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TabCommand}" CommandParameter="Structures"/>
+                    </Border.GestureRecognizers>
                 </Border>
 
-                <Border Style="{StaticResource StatCardBorder}"
-                        BackgroundColor="{StaticResource WarningLight}"
-                        WidthRequest="150">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Pending" Style="{StaticResource StatLabel}"/>
-                        <Label Text="₹87,000" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Warning}"/>
-                        <Label Text="23 students" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
-                    </VerticalStackLayout>
-                </Border>
-
-                <Border Style="{StaticResource StatCardBorder}"
-                        BackgroundColor="{StaticResource DangerLight}"
-                        WidthRequest="150">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="Overdue" Style="{StaticResource StatLabel}"/>
-                        <Label Text="₹24,500" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Danger}"/>
-                        <Label Text="8 students" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
-                    </VerticalStackLayout>
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsTransactionsTab}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="Transactions" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsTransactionsTab}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TabCommand}" CommandParameter="Transactions"/>
+                    </Border.GestureRecognizers>
                 </Border>
 
             </HorizontalStackLayout>
         </ScrollView>
 
-        <!-- Fee Transactions List -->
-        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*">
+        <!-- ── Content area ── -->
+        <Grid Grid.Row="3">
 
-            <!-- Search -->
-            <Border Grid.Row="0"
-                    Margin="16,14,16,0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
-                    Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 10"
-                    Padding="12,0">
-                <SearchBar Placeholder="Search by student name or ID..." BackgroundColor="Transparent" HeightRequest="44"/>
-            </Border>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource Primary}"
+                               HorizontalOptions="Center" VerticalOptions="Center"/>
 
-            <!-- Filter Row -->
-            <ScrollView Grid.Row="1" Orientation="Horizontal" Padding="16,10" HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout Spacing="8">
-                    <Border Style="{StaticResource ChipSelected}">
-                        <Label Text="All" Style="{StaticResource ChipTextSelected}"/>
-                    </Border>
-                    <Border Style="{StaticResource ChipUnselected}">
-                        <Label Text="Paid" Style="{StaticResource ChipTextUnselected}"/>
-                    </Border>
-                    <Border Style="{StaticResource ChipUnselected}">
-                        <Label Text="Pending" Style="{StaticResource ChipTextUnselected}"/>
-                    </Border>
-                    <Border Style="{StaticResource ChipUnselected}">
-                        <Label Text="Overdue" Style="{StaticResource ChipTextUnselected}"/>
-                    </Border>
-                    <Border Style="{StaticResource ChipUnselected}">
-                        <Label Text="Hostel" Style="{StaticResource ChipTextUnselected}"/>
-                    </Border>
-                </HorizontalStackLayout>
-            </ScrollView>
+            <!-- Fee Structures tab -->
+            <Grid IsVisible="{Binding IsStructuresTab}">
+                <Label Text="No fee structures yet. Tap + to add one."
+                       IsVisible="{Binding IsStructuresEmpty}"
+                       FontSize="14"
+                       TextColor="{StaticResource TextTertiary}"
+                       HorizontalOptions="Center" VerticalOptions="Center"/>
 
-            <!-- List -->
-            <ScrollView Grid.Row="2" Padding="16,0">
-                <VerticalStackLayout Spacing="10">
+                <CollectionView ItemsSource="{Binding FeeStructures}"
+                                IsVisible="{Binding IsNotBusy}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FeeStructureDisplayItem">
+                            <Border Style="{StaticResource CardBorder}" Margin="16,0,16,10" Padding="14">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                    <VerticalStackLayout Grid.Column="0" Grid.RowSpan="2" Spacing="4">
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Label Text="{Binding CategoryName}"
+                                                   FontSize="15" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                            <Border Style="{StaticResource BadgeInfo}" IsVisible="{Binding IsHostelFee}">
+                                                <Label Text="Hostel" Style="{StaticResource BadgeTextInfo}"/>
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                        <Label Text="{Binding ClassName}" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                        <HorizontalStackLayout Spacing="8">
+                                            <Label Text="{Binding AmountDisplay}" FontSize="13"
+                                                   TextColor="{StaticResource Primary}" FontAttributes="Bold"/>
+                                            <Label Text="{Binding DueDisplay}" FontSize="12" TextColor="{StaticResource TextTertiary}"/>
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
 
-                    <Border Style="{StaticResource CardBorder}" Padding="14">
-                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                    BackgroundColor="{StaticResource PrimaryContainer}">
-                                <Label Text="RK" Style="{StaticResource AvatarInitial}"
-                                       TextColor="{StaticResource Primary}" FontSize="14"/>
+                                    <!-- Lock icon / Edit button -->
+                                    <VerticalStackLayout Grid.Column="1" Grid.RowSpan="2"
+                                                         VerticalOptions="Center" Spacing="6" HorizontalOptions="End">
+                                        <!-- Lock badge (shown when locked) -->
+                                        <Border Style="{StaticResource BadgeWarning}" IsVisible="{Binding IsLocked}"
+                                                HorizontalOptions="End">
+                                            <Label Text="Locked" Style="{StaticResource BadgeTextWarning}"/>
+                                        </Border>
+                                        <!-- Edit button (hidden when locked) -->
+                                        <Button Text="Edit"
+                                                Style="{StaticResource OutlineButton}"
+                                                IsVisible="{Binding IsEditable}"
+                                                Command="{Binding BindingContext.EditStructureCommand, Source={x:Reference ThisPage}}"
+                                                CommandParameter="{Binding .}"
+                                                WidthRequest="64" HeightRequest="36" FontSize="12"/>
+                                    </VerticalStackLayout>
+                                </Grid>
                             </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                <Label Text="Rahul Kumar"
-                                       FontSize="14" FontAttributes="Bold"
-                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                                <Label Text="Tuition Fee  •  June 2026"
-                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                                <Label Text="Receipt: RCP-2026-0042"
-                                       FontSize="11" TextColor="{StaticResource TextTertiary}"/>
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
-                                <Label Text="₹5,000"
-                                       FontSize="15" FontAttributes="Bold"
-                                       TextColor="{StaticResource TextPrimary}"
-                                       HorizontalOptions="End"/>
-                                <Border Style="{StaticResource BadgeSuccess}" HorizontalOptions="End">
-                                    <Label Text="Paid" Style="{StaticResource BadgeTextSuccess}"/>
-                                </Border>
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="80" BackgroundColor="Transparent"/>
+                    </CollectionView.Footer>
+                </CollectionView>
 
-                    <Border Style="{StaticResource CardBorder}" Padding="14">
-                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                    BackgroundColor="{StaticResource WarningLight}">
-                                <Label Text="AV" Style="{StaticResource AvatarInitial}"
-                                       TextColor="{StaticResource Warning}" FontSize="14"/>
+                <!-- FAB: Add Structure -->
+                <Button Text="+"
+                        Style="{StaticResource FAB}"
+                        Command="{Binding AddStructureCommand}"/>
+            </Grid>
+
+            <!-- Transactions tab -->
+            <Grid IsVisible="{Binding IsTransactionsTab}">
+                <Label Text="No transactions yet."
+                       IsVisible="{Binding IsTransactionsEmpty}"
+                       FontSize="14"
+                       TextColor="{StaticResource TextTertiary}"
+                       HorizontalOptions="Center" VerticalOptions="Center"/>
+
+                <CollectionView ItemsSource="{Binding RecentTransactions}"
+                                IsVisible="{Binding IsNotBusy}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FeeTransactionDisplayItem">
+                            <Border Style="{StaticResource CardBorder}" Margin="16,0,16,10" Padding="14">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding BindingContext.OpenReceiptCommand, Source={x:Reference ThisPage}}"
+                                        CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                        <Label Text="{Binding StudentName}"
+                                               FontSize="15" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                        <Label Text="{Binding CategoryName}" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="{Binding PaidDisplay}" FontSize="13"
+                                                   TextColor="{StaticResource Success}" FontAttributes="Bold"/>
+                                            <Label Text="{Binding ReceiptNumber}" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                                        <Border>
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource SuccessLight}"/>
+                                                    <Setter Property="Stroke" Value="Transparent"/>
+                                                    <Setter Property="StrokeThickness" Value="0"/>
+                                                    <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+                                                    <Setter Property="Padding" Value="8,3"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Partial">
+                                                            <Setter Property="BackgroundColor" Value="{StaticResource WarningLight}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Pending">
+                                                            <Setter Property="BackgroundColor" Value="{StaticResource InfoLight}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Overdue">
+                                                            <Setter Property="BackgroundColor" Value="{StaticResource DangerLight}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Label Text="{Binding Status}" FontSize="11" FontAttributes="Bold">
+                                                <Label.Style>
+                                                    <Style TargetType="Label">
+                                                        <Setter Property="TextColor" Value="{StaticResource SuccessDark}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Partial">
+                                                                <Setter Property="TextColor" Value="{StaticResource WarningDark}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Pending">
+                                                                <Setter Property="TextColor" Value="{StaticResource InfoDark}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Overdue">
+                                                                <Setter Property="TextColor" Value="{StaticResource DangerDark}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Label.Style>
+                                            </Label>
+                                        </Border>
+                                        <Label Text="{Binding DateDisplay}" FontSize="11"
+                                               TextColor="{StaticResource TextTertiary}"
+                                               HorizontalOptions="End"/>
+                                    </VerticalStackLayout>
+                                </Grid>
                             </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                <Label Text="Amit Verma"
-                                       FontSize="14" FontAttributes="Bold"
-                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                                <Label Text="Hostel Fee  •  June 2026"
-                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                                <Label Text="Due: 05 Jun 2026"
-                                       FontSize="11" TextColor="{StaticResource TextTertiary}"/>
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
-                                <Label Text="₹8,500"
-                                       FontSize="15" FontAttributes="Bold"
-                                       TextColor="{StaticResource TextPrimary}"
-                                       HorizontalOptions="End"/>
-                                <Border Style="{StaticResource BadgeWarning}" HorizontalOptions="End">
-                                    <Label Text="Pending" Style="{StaticResource BadgeTextWarning}"/>
-                                </Border>
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="80" BackgroundColor="Transparent"/>
+                    </CollectionView.Footer>
+                </CollectionView>
 
-                    <Border Style="{StaticResource CardBorder}" Padding="14">
-                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                    BackgroundColor="{StaticResource DangerLight}">
-                                <Label Text="NK" Style="{StaticResource AvatarInitial}"
-                                       TextColor="{StaticResource Danger}" FontSize="14"/>
-                            </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                                <Label Text="Neha Kumari"
-                                       FontSize="14" FontAttributes="Bold"
-                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                                <Label Text="Tuition Fee  •  May 2026"
-                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                                <Label Text="Overdue: 31 May 2026"
-                                       FontSize="11" TextColor="{StaticResource Danger}"/>
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
-                                <Label Text="₹5,000"
-                                       FontSize="15" FontAttributes="Bold"
-                                       TextColor="{StaticResource TextPrimary}"
-                                       HorizontalOptions="End"/>
-                                <Border Style="{StaticResource BadgeDanger}" HorizontalOptions="End">
-                                    <Label Text="Overdue" Style="{StaticResource BadgeTextDanger}"/>
-                                </Border>
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-
-                    <BoxView HeightRequest="72" BackgroundColor="Transparent"/>
-                </VerticalStackLayout>
-            </ScrollView>
+                <!-- FAB: Collect Fee -->
+                <Button Text="+"
+                        Style="{StaticResource FAB}"
+                        Command="{Binding CollectFeeCommand}"/>
+            </Grid>
 
         </Grid>
 
-        <!-- FAB -->
-        <Button Grid.Row="1"
-                Text="+"
-                Style="{StaticResource FAB}"/>
-
     </Grid>
-
 </ContentPage>

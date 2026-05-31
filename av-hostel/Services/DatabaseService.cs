@@ -71,11 +71,9 @@ public class DatabaseService
 
             await _db.InsertAllAsync(new[]
             {
-                new FeeCategory { Name = "Tuition Fee",    IsMonthly = true,  DisplayOrder = 1 },
-                new FeeCategory { Name = "Hostel Fee",     IsMonthly = true,  IsHostelFee = true, DisplayOrder = 2 },
-                new FeeCategory { Name = "Exam Fee",       IsMonthly = false, DisplayOrder = 3 },
-                new FeeCategory { Name = "Transport Fee",  IsMonthly = true,  DisplayOrder = 4 },
-                new FeeCategory { Name = "Annual Charges", IsMonthly = false, DisplayOrder = 5 },
+                new FeeCategory { Name = "Tuition Fee",   IsMonthly = true,  IsHostelFee = false, DisplayOrder = 1 },
+                new FeeCategory { Name = "Hostel Fee",    IsMonthly = true,  IsHostelFee = true,  DisplayOrder = 2 },
+                new FeeCategory { Name = "Miscellaneous", IsMonthly = false, IsHostelFee = false, DisplayOrder = 3 },
             });
         }
 
@@ -267,6 +265,9 @@ public class DatabaseService
         return list;
     }
 
+    public async Task<FeeStructure?> GetFeeStructureAsync(int id) =>
+        await Db.Table<FeeStructure>().Where(s => s.Id == id).FirstOrDefaultAsync();
+
     public async Task<int> SaveFeeStructureAsync(FeeStructure structure)
     {
         structure.UpdatedAt = DateTime.Now;
@@ -310,6 +311,68 @@ public class DatabaseService
 
     public Task<int> DeleteFeeTransactionAsync(FeeTransaction tx) =>
         Db.DeleteAsync(tx);
+
+    // ── Fee dashboard stats ───────────────────────────────────────────────────
+
+    public async Task<decimal> GetTodayCollectionAsync(int yearId)
+    {
+        var today = DateTime.Today;
+        var list = await Db.Table<FeeTransaction>()
+                            .Where(t => t.AcademicYearId == yearId && t.PaidDate != null)
+                            .ToListAsync();
+        return list.Where(t => t.PaidDate!.Value.Date == today).Sum(t => t.PaidAmount);
+    }
+
+    public async Task<decimal> GetMonthCollectionAsync(int yearId)
+    {
+        var now = DateTime.Now;
+        var list = await Db.Table<FeeTransaction>()
+                            .Where(t => t.AcademicYearId == yearId && t.PaidDate != null)
+                            .ToListAsync();
+        return list.Where(t => t.PaidDate!.Value.Year == now.Year && t.PaidDate.Value.Month == now.Month)
+                   .Sum(t => t.PaidAmount);
+    }
+
+    public async Task<decimal> GetTotalPendingFeeAsync(int yearId)
+    {
+        var list = await Db.Table<FeeTransaction>()
+                            .Where(t => t.AcademicYearId == yearId)
+                            .ToListAsync();
+        return list.Where(t => t.Status == FeeStatus.Pending ||
+                               t.Status == FeeStatus.Partial  ||
+                               t.Status == FeeStatus.Overdue)
+                   .Sum(t => t.Amount - t.PaidAmount);
+    }
+
+    public async Task<int> GetDefaulterCountAsync(int yearId)
+    {
+        var list = await Db.Table<FeeTransaction>()
+                            .Where(t => t.AcademicYearId == yearId && t.Status == FeeStatus.Overdue)
+                            .ToListAsync();
+        return list.Select(t => t.StudentId).Distinct().Count();
+    }
+
+    public async Task<bool> HasPaidTransactionsForCategoryAsync(int categoryId, int yearId) =>
+        await Db.Table<FeeTransaction>()
+                .Where(t => t.FeeCategoryId == categoryId &&
+                            t.AcademicYearId == yearId &&
+                            (t.Status == FeeStatus.Paid || t.Status == FeeStatus.Partial))
+                .CountAsync() > 0;
+
+    // ── Receipt counter ───────────────────────────────────────────────────────
+
+    public string GenerateReceiptNumber(string yearName)
+    {
+        // "2025-26" → "2526"
+        var parts = yearName.Split('-');
+        var ay = parts.Length == 2
+            ? parts[0][^2..] + parts[1].PadLeft(2, '0')
+            : yearName.Replace("-", "");
+        var key = $"receipt_counter_{ay}";
+        var seq = Preferences.Default.Get(key, 0) + 1;
+        Preferences.Default.Set(key, seq);
+        return $"RCP-{ay}-{seq:D4}";
+    }
 
     /// <summary>Total paid amount for an academic year.</summary>
     public async Task<decimal> GetTotalCollectedAsync(int academicYearId)

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Fees.FeeStructureFormPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="{Binding PageTitle}"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Lock banner -->
+        <Border Grid.Row="0"
+                IsVisible="{Binding IsLocked}"
+                BackgroundColor="{StaticResource WarningLight}"
+                StrokeThickness="0" Padding="16,12">
+            <HorizontalStackLayout Spacing="10">
+                <Label Text="Locked" FontSize="11" FontAttributes="Bold"
+                       TextColor="{StaticResource WarningDark}" VerticalOptions="Center"/>
+                <Label Text="This structure has been used in transactions and cannot be edited."
+                       FontSize="13" TextColor="{StaticResource WarningDark}"
+                       VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Form -->
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16" Spacing="14">
+
+                <Label Text="STRUCTURE DETAILS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                <!-- Academic Year -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Academic Year" Style="{StaticResource FieldLabel}"/>
+                    <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                        <Picker Title="Select year"
+                                ItemsSource="{Binding AcademicYears}"
+                                SelectedItem="{Binding SelectedYear, Mode=TwoWay}"
+                                ItemDisplayBinding="{Binding Name}"
+                                IsEnabled="{Binding IsEditable}"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Fee Category -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Fee Type" Style="{StaticResource FieldLabel}"/>
+                    <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                        <Picker Title="Tuition Fee / Hostel Fee / Miscellaneous"
+                                ItemsSource="{Binding FeeCategories}"
+                                SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                                ItemDisplayBinding="{Binding Name}"
+                                IsEnabled="{Binding IsEditable}"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Class -->
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Applicable Class" Style="{StaticResource FieldLabel}"/>
+                    <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                        <Picker Title="Select class"
+                                ItemsSource="{Binding ClassOptions}"
+                                SelectedItem="{Binding SelectedClassOption, Mode=TwoWay}"
+                                IsEnabled="{Binding IsEditable}"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Amount + Due Day row -->
+                <Grid ColumnDefinitions="*,10,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="Amount (₹)" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding AmountText, Mode=TwoWay}"
+                                   Placeholder="0.00"
+                                   Keyboard="Numeric"
+                                   IsEnabled="{Binding IsEditable}"
+                                   ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" Spacing="5">
+                        <Label Text="Due Day of Month" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding DueDayText, Mode=TwoWay}"
+                                   Placeholder="10"
+                                   Keyboard="Numeric"
+                                   IsEnabled="{Binding IsEditable}"
+                                   MaxLength="2"
+                                   ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Monthly indicator (read-only, derived from category) -->
+                <Border Style="{StaticResource CardBorder}" Padding="14,10" IsVisible="{Binding IsMonthlyCategory}">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border Style="{StaticResource BadgeInfo}">
+                            <Label Text="Monthly" Style="{StaticResource BadgeTextInfo}"/>
+                        </Border>
+                        <Label Text="This fee will be charged every month."
+                               FontSize="13"
+                               TextColor="{StaticResource TextSecondary}"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Active toggle -->
+                <Border Style="{StaticResource CardBorder}" Padding="16,14">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Active" Style="{StaticResource SettingsItemLabel}"/>
+                            <Label Text="Inactive structures won't appear in fee collection"
+                                   Style="{StaticResource SettingsItemSubLabel}"/>
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding IsActive, Mode=TwoWay}"
+                                IsEnabled="{Binding IsEditable}"
+                                VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+
+                <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom bar -->
+        <Grid Grid.Row="2"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+              Padding="16,10,16,16" RowDefinitions="Auto,Auto">
+
+            <Border Grid.Row="0"
+                    IsVisible="{Binding HasStatus}"
+                    Margin="0,0,0,8"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="12,8">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="BackgroundColor" Value="{StaticResource SuccessLight}"/>
+                        <Style.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsSuccess}" Value="False">
+                                <Setter Property="BackgroundColor" Value="{StaticResource DangerLight}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Label Text="{Binding StatusMessage}" FontSize="13">
+                    <Label.Style>
+                        <Style TargetType="Label">
+                            <Setter Property="TextColor" Value="{StaticResource SuccessDark}"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding IsSuccess}" Value="False">
+                                    <Setter Property="TextColor" Value="{StaticResource DangerDark}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Label.Style>
+                </Label>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Button Grid.Column="0"
+                        Text="Save Structure"
+                        Command="{Binding SaveCommand}"
+                        IsEnabled="{Binding IsEditable}"
+                        HeightRequest="50"/>
+                <ActivityIndicator Grid.Column="1"
+                                   IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}"
+                                   WidthRequest="32" HeightRequest="32"
+                                   VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+    </Grid>
+</ContentPage>

@@ -17,8 +17,9 @@ public class FeeTransaction
     [Indexed]
     public int AcademicYearId { get; set; }
 
-    [MaxLength(50), Unique, NotNull]
-    public string ReceiptNumber { get; set; } = string.Empty;
+    /// <summary>Set on payment. Null while pending.</summary>
+    [MaxLength(50)]
+    public string? ReceiptNumber { get; set; }
 
     public decimal Amount { get; set; }
 
@@ -66,4 +67,17 @@ public static class FeeStatus
     public const string Partial = "Partial";
     public const string Overdue = "Overdue";
     public const string Waived = "Waived";
+}
+
+public static class PaymentModes
+{
+    public const string Cash = "Cash";
+    public const string UPI = "UPI";
+    public const string BankTransfer = "Bank Transfer";
+    public const string Cheque = "Cheque";
+
+    public static readonly List<string> All = new() { Cash, UPI, BankTransfer, Cheque };
+
+    public static bool RequiresReference(string? mode) =>
+        mode == UPI || mode == BankTransfer;
 }

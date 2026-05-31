@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Fees.FeeCollectionPage"
+    x:Name="ThisPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:av_hostel.ViewModels.Fees"
+    Title="Collect Fee"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- ── Step 1: Search Student ── -->
+        <Grid Grid.Row="0" IsVisible="{Binding IsStep1}" RowDefinitions="Auto,*">
+
+            <VerticalStackLayout Grid.Row="0" Padding="16,12" Spacing="12">
+                <Label Text="Search student by name or admission number"
+                       FontSize="13" TextColor="{StaticResource TextSecondary}"/>
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                        Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                        StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,0">
+                    <SearchBar Text="{Binding SearchText, Mode=TwoWay}"
+                               Placeholder="Search..."
+                               SearchCommand="{Binding SearchCommand}"
+                               BackgroundColor="Transparent"
+                               HeightRequest="46"/>
+                </Border>
+            </VerticalStackLayout>
+
+            <CollectionView Grid.Row="1" ItemsSource="{Binding SearchResults}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StudentFeeItem">
+                        <Border Style="{StaticResource CardBorder}" Margin="16,0,16,10" Padding="14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.SelectStudentCommand, Source={x:Reference ThisPage}}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="46,*" ColumnSpacing="12">
+                                <Border Grid.Column="0" WidthRequest="46" HeightRequest="46"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 23"
+                                        BackgroundColor="{Binding AvatarColor}">
+                                    <Label Text="{Binding Initials}" FontSize="15" FontAttributes="Bold"
+                                           TextColor="White" HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding FullName}" FontSize="15" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                    <Label Text="{Binding ClassInfo}" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                    <Label Text="{Binding AdmissionNumber}" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- ── Step 2: Pending breakdown + Payment form ── -->
+        <ScrollView Grid.Row="0" IsVisible="{Binding IsStep2}">
+            <VerticalStackLayout Spacing="0">
+
+                <!-- Student header -->
+                <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0" Padding="16,14,16,16">
+                    <Grid ColumnDefinitions="46,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" WidthRequest="46" HeightRequest="46"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 23"
+                                BackgroundColor="{Binding SelectedStudent.AvatarColor}">
+                            <Label Text="{Binding SelectedStudent.Initials}"
+                                   FontSize="15" FontAttributes="Bold" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding SelectedStudent.FullName}"
+                                   FontSize="16" FontAttributes="Bold" TextColor="White"/>
+                            <Label Text="{Binding SelectedStudent.ClassInfo}"
+                                   FontSize="12" TextColor="#BFDBFE"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="2">
+                            <Label Text="{Binding TotalPendingDisplay}"
+                                   FontSize="16" FontAttributes="Bold" TextColor="White"
+                                   HorizontalOptions="End"/>
+                            <Label Text="Total Pending" FontSize="10" TextColor="#BFDBFE"
+                                   HorizontalOptions="End"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <VerticalStackLayout Padding="16,14" Spacing="14">
+
+                    <!-- Pending breakdown -->
+                    <Label Text="PENDING BY FEE TYPE" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <Label Text="No fee structures configured for this student."
+                           IsVisible="{Binding NoPendingItems}"
+                           FontSize="13" TextColor="{StaticResource TextSecondary}"/>
+
+                    <!-- Pending items list -->
+                    <VerticalStackLayout Spacing="8">
+                        <BindableLayout.ItemsSource>
+                            <Binding Path="PendingItems"/>
+                        </BindableLayout.ItemsSource>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PendingFeeItem">
+                                <Border StrokeShape="RoundRectangle 10" Padding="14,12">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                                            <Setter Property="StrokeThickness" Value="1"/>
+                                            <Style.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryContainer}"/>
+                                                    <Setter Property="Stroke" Value="{StaticResource Primary}"/>
+                                                    <Setter Property="StrokeThickness" Value="2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding BindingContext.SelectPendingCommand, Source={x:Reference ThisPage}}"
+                                            CommandParameter="{Binding .}"/>
+                                    </Border.GestureRecognizers>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                            <Label Text="{Binding CategoryName}" FontSize="14" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding TotalDueDisplay, StringFormat='Due: {0}'}"
+                                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                                <Label Text="{Binding TotalPaidDisplay, StringFormat='Paid: {0}'}"
+                                                       FontSize="12" TextColor="{StaticResource Success}"/>
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" HorizontalOptions="End" Spacing="2">
+                                            <Label Text="{Binding PendingDisplay}"
+                                                   FontSize="16" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Danger}"
+                                                   HorizontalOptions="End"/>
+                                            <Label Text="pending" FontSize="10"
+                                                   TextColor="{StaticResource TextTertiary}"
+                                                   HorizontalOptions="End"/>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Payment form -->
+                    <Label Text="PAYMENT DETAILS" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,0"/>
+
+                    <!-- Amount -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Amount to Collect (₹)" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding CollectAmountText, Mode=TwoWay}"
+                                   Placeholder="0.00" Keyboard="Numeric" ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Payment Mode -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Payment Mode" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                            <Picker Title="Select mode"
+                                    ItemsSource="{Binding PaymentModeOptions}"
+                                    SelectedItem="{Binding SelectedMode, Mode=TwoWay}"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Transaction Reference -->
+                    <VerticalStackLayout Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Transaction Reference" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="Required" FontSize="11"
+                                   TextColor="{StaticResource Danger}"
+                                   IsVisible="{Binding IsReferenceRequired}"/>
+                        </Grid>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding TransactionReference, Mode=TwoWay}"
+                                   Placeholder="UPI ID / transaction ID / cheque no."
+                                   ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Date -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Payment Date" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="14,10">
+                            <DatePicker Date="{Binding PaidDate, Mode=TwoWay}" Format="dd/MM/yyyy"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Notes -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Notes (optional)" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="14,8">
+                            <Editor Text="{Binding Notes, Mode=TwoWay}"
+                                    Placeholder="Any additional notes"
+                                    AutoSize="TextChanges"
+                                    MinimumHeightRequest="60"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ── Bottom bar ── -->
+        <Grid Grid.Row="1"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+              Padding="16,10,16,16" RowDefinitions="Auto,Auto">
+
+            <Border Grid.Row="0" IsVisible="{Binding HasError}"
+                    BackgroundColor="{StaticResource DangerLight}"
+                    Margin="0,0,0,8" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="12,8">
+                <Label Text="{Binding StatusMessage}" FontSize="13" TextColor="{StaticResource DangerDark}"/>
+            </Border>
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Button Grid.Column="0" Text="Back"
+                        Style="{StaticResource OutlineButton}"
+                        Command="{Binding BackCommand}"
+                        WidthRequest="80"/>
+                <BoxView Grid.Column="1" BackgroundColor="Transparent"/>
+                <!-- Step 1: Search -->
+                <Button Grid.Column="2"
+                        Text="Search"
+                        Command="{Binding SearchCommand}"
+                        IsVisible="{Binding IsStep1}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        WidthRequest="100" HeightRequest="50"/>
+                <!-- Step 2: Collect -->
+                <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="10"
+                      IsVisible="{Binding IsStep2}">
+                    <Button Grid.Column="0"
+                            Text="Collect &amp; Receipt"
+                            Style="{StaticResource SuccessButton}"
+                            Command="{Binding CollectCommand}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            HeightRequest="50"/>
+                    <ActivityIndicator Grid.Column="1"
+                                       IsRunning="{Binding IsBusy}"
+                                       IsVisible="{Binding IsBusy}"
+                                       Color="{StaticResource Primary}"
+                                       WidthRequest="32" HeightRequest="32"
+                                       VerticalOptions="Center"/>
+                </Grid>
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

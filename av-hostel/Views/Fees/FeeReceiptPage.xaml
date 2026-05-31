@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Fees.FeeReceiptPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Receipt"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ActivityIndicator Grid.Row="0" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           Color="{StaticResource Primary}"
+                           HorizontalOptions="Center" VerticalOptions="Center"/>
+
+        <ScrollView Grid.Row="0" IsVisible="{Binding IsNotBusy}">
+            <VerticalStackLayout Padding="16" Spacing="14">
+
+                <!-- Receipt card -->
+                <Border Style="{StaticResource CardBorder}" Padding="20">
+                    <VerticalStackLayout Spacing="0">
+
+                        <!-- School header -->
+                        <VerticalStackLayout HorizontalOptions="Center" Spacing="3" Margin="0,0,0,12">
+                            <Label Text="{Binding SchoolName}"
+                                   FontSize="18" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"
+                                   HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                            <Label Text="{Binding SchoolAddress}"
+                                   FontSize="12" TextColor="{StaticResource TextSecondary}"
+                                   HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,0,0,12"/>
+
+                        <!-- Receipt number -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="PAYMENT RECEIPT" FontSize="11" FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}" CharacterSpacing="1.5"/>
+                                <Label Text="{Binding ReceiptNumber}"
+                                       FontSize="20" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            </VerticalStackLayout>
+                            <!-- Status badge -->
+                            <Border Grid.Column="1" VerticalOptions="Center">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource SuccessLight}"/>
+                                        <Setter Property="Stroke" Value="Transparent"/>
+                                        <Setter Property="StrokeThickness" Value="0"/>
+                                        <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+                                        <Setter Property="Padding" Value="10,5"/>
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Status}" Value="Partial">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource WarningLight}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Label Text="{Binding Status}" FontSize="12" FontAttributes="Bold">
+                                    <Label.Style>
+                                        <Style TargetType="Label">
+                                            <Setter Property="TextColor" Value="{StaticResource SuccessDark}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Status}" Value="Partial">
+                                                    <Setter Property="TextColor" Value="{StaticResource WarningDark}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Label.Style>
+                                </Label>
+                            </Border>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,0,0,12"/>
+
+                        <!-- Student info -->
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,12,Auto,12,Auto" Margin="0,0,0,12">
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                                <Label Text="Student" Style="{StaticResource FieldLabel}"/>
+                                <Label Text="{Binding StudentName}" FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                                <Label Text="Admission No." Style="{StaticResource FieldLabel}"/>
+                                <Label Text="{Binding AdmissionNumber}" FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="2">
+                                <Label Text="Class" Style="{StaticResource FieldLabel}"/>
+                                <Label Text="{Binding ClassName}" FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="2">
+                                <Label Text="Session" Style="{StaticResource FieldLabel}"/>
+                                <Label Text="{Binding AcademicYear}" FontSize="14"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,0,0,12"/>
+
+                        <!-- Fee details -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                            <Label Grid.Column="0" Text="Fee Type" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="Amount" Style="{StaticResource FieldLabel}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                            <Label Grid.Column="0" Text="{Binding FeeCategoryName}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Grid.Column="1" Text="{Binding AmountDisplay}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                            <Label Grid.Column="0" Text="Amount Paid" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource Success}"/>
+                            <Label Grid.Column="1" Text="{Binding PaidAmountDisplay}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{StaticResource Success}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasBalance}">
+                            <Label Grid.Column="0" Text="Balance Due" FontSize="13" TextColor="{StaticResource Danger}"/>
+                            <Label Grid.Column="1" Text="{Binding BalanceDisplay}" FontSize="13" TextColor="{StaticResource Danger}"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,12,0,12"/>
+
+                        <!-- Payment details -->
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto" ColumnSpacing="12">
+                            <Label Grid.Row="0" Grid.Column="0" Text="Mode" Style="{StaticResource FieldLabel}" VerticalOptions="Center"/>
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding PaymentMode}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+
+                            <Label Grid.Row="2" Grid.Column="0" Text="Reference" Style="{StaticResource FieldLabel}"
+                                   IsVisible="{Binding HasReference}" VerticalOptions="Center"/>
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding TransactionReference}"
+                                   IsVisible="{Binding HasReference}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+
+                            <Label Grid.Row="4" Grid.Column="0" Text="Date" Style="{StaticResource FieldLabel}" VerticalOptions="Center"/>
+                            <Label Grid.Row="4" Grid.Column="1" Text="{Binding PaidDate}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+
+                            <Label Grid.Row="6" Grid.Column="0" Text="Collected By" Style="{StaticResource FieldLabel}" VerticalOptions="Center"/>
+                            <Label Grid.Row="6" Grid.Column="1" Text="{Binding CollectedBy}" FontSize="14"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        </Grid>
+
+                        <!-- Notes -->
+                        <VerticalStackLayout Spacing="4" Margin="0,12,0,0" IsVisible="{Binding HasNotes}">
+                            <BoxView Style="{StaticResource Divider}"/>
+                            <Label Text="Notes" Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                            <Label Text="{Binding Notes}" FontSize="13" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="0,14,0,10"/>
+                        <Label Text="Thank you for your payment."
+                               FontSize="12" TextColor="{StaticResource TextTertiary}"
+                               HorizontalOptions="Center" FontAttributes="Italic"/>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <BoxView HeightRequest="8" BackgroundColor="Transparent"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom buttons -->
+        <Grid Grid.Row="1"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+              Padding="16,10,16,16"
+              ColumnDefinitions="*,10,*">
+            <Button Grid.Column="0"
+                    Text="Share"
+                    Style="{StaticResource OutlineButton}"
+                    Command="{Binding ShareCommand}"
+                    HeightRequest="50"/>
+            <Button Grid.Column="2"
+                    Text="Done"
+                    Command="{Binding DoneCommand}"
+                    HeightRequest="50"/>
+        </Grid>
+
+    </Grid>
+</ContentPage>
