@@ -1,1 +1,26 @@
+
 /.vs
+
+# Ignore all obj folders
+**/obj/
+# Ignore all bin folders
+**/bin/
+# Ignore all .user files
+**/*.user
+# Ignore all .suo files
+**/*.suo
+# Ignore all .cache files
+**/*.cache
+# Ignore all .log files
+**/*.log
+# Ignore all .pdb files
+**/*.pdb
+# Ignore all .dll files
+**/*.dll
+# Ignore all .exe files
+**/*.exe
+# Ignore all .db files
+**/*.db
+# Ignore all .bak files
+**/*.bak
+

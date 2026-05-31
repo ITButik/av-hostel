@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging;
+using av_hostel.Services;
 
 namespace av_hostel
 {
@@ -14,6 +15,9 @@ namespace av_hostel
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
+            // Database
+            builder.Services.AddSingleton<DatabaseService>();
 
 #if DEBUG
             builder.Logging.AddDebug();
