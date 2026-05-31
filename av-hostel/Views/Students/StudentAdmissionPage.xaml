@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Students.StudentAdmissionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:av_hostel.ViewModels.Students"
+    Title="{Binding PageTitle}"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ── Step Indicator ── -->
+        <Border Grid.Row="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                StrokeThickness="0"
+                Padding="0,12,0,16">
+            <VerticalStackLayout Spacing="6">
+
+                <!-- Step circles + connecting lines -->
+                <Grid ColumnDefinitions="*,Auto,*,Auto,*" Padding="24,0" ColumnSpacing="0">
+
+                    <!-- Step 1 circle (always active) -->
+                    <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="4">
+                        <Border WidthRequest="34" HeightRequest="34"
+                                BackgroundColor="{StaticResource Primary}"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 17"
+                                HorizontalOptions="Center">
+                            <Label Text="1" FontSize="14" FontAttributes="Bold" TextColor="White"
+                                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="Personal" FontSize="10"
+                               TextColor="{StaticResource Primary}"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+
+                    <!-- Line 1-2 -->
+                    <BoxView Grid.Column="1" HeightRequest="2" WidthRequest="60" VerticalOptions="Start" Margin="0,16,0,0">
+                        <BoxView.Style>
+                            <Style TargetType="BoxView">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding Step2Reached}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </BoxView.Style>
+                    </BoxView>
+
+                    <!-- Step 2 circle -->
+                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="4">
+                        <Border WidthRequest="34" HeightRequest="34"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 17"
+                                HorizontalOptions="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Step2Reached}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Label Text="2" FontSize="14" FontAttributes="Bold"
+                                   HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label.Style>
+                                    <Style TargetType="Label">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Step2Reached}" Value="True">
+                                                <Setter Property="TextColor" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Label.Style>
+                            </Label>
+                        </Border>
+                        <Label Text="Parent" FontSize="10" HorizontalOptions="Center">
+                            <Label.Style>
+                                <Style TargetType="Label">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Step2Reached}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Label.Style>
+                        </Label>
+                    </VerticalStackLayout>
+
+                    <!-- Line 2-3 -->
+                    <BoxView Grid.Column="3" HeightRequest="2" WidthRequest="60" VerticalOptions="Start" Margin="0,16,0,0">
+                        <BoxView.Style>
+                            <Style TargetType="BoxView">
+                                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="BoxView" Binding="{Binding Step3Reached}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </BoxView.Style>
+                    </BoxView>
+
+                    <!-- Step 3 circle -->
+                    <VerticalStackLayout Grid.Column="4" HorizontalOptions="Center" Spacing="4">
+                        <Border WidthRequest="34" HeightRequest="34"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 17"
+                                HorizontalOptions="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Step3Reached}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Label Text="3" FontSize="14" FontAttributes="Bold"
+                                   HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label.Style>
+                                    <Style TargetType="Label">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding Step3Reached}" Value="True">
+                                                <Setter Property="TextColor" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Label.Style>
+                            </Label>
+                        </Border>
+                        <Label Text="Academic" FontSize="10" HorizontalOptions="Center">
+                            <Label.Style>
+                                <Style TargetType="Label">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource Gray400}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Step3Reached}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Label.Style>
+                        </Label>
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <!-- Step title -->
+                <Label Text="{Binding StepTitle}"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}"
+                       HorizontalOptions="Center"/>
+
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ── Form content (all 3 steps stacked, only 1 visible) ── -->
+        <Grid Grid.Row="1">
+
+            <!-- Step 1: Personal Information -->
+            <ScrollView IsVisible="{Binding IsStep1}">
+                <VerticalStackLayout Padding="16" Spacing="14">
+
+                    <Label Text="STUDENT DETAILS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <!-- First + Last name row -->
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="First Name" Style="{StaticResource FieldLabel}"/>
+                                <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                            </Grid>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding FirstName, Mode=TwoWay}" Placeholder="First name" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="Last Name" Style="{StaticResource FieldLabel}"/>
+                                <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                            </Grid>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding LastName, Mode=TwoWay}" Placeholder="Last name" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Date of Birth -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Date of Birth" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="14,10">
+                            <DatePicker Date="{Binding DateOfBirth, Mode=TwoWay}" Format="dd/MM/yyyy"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Gender + Blood Group row -->
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Gender" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                                <Picker Title="Select" SelectedItem="{Binding Gender, Mode=TwoWay}"
+                                        ItemsSource="{Binding Source={x:Static vm:StudentAdmissionViewModel.GenderOptions}}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Blood Group" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                                <Picker Title="Select" SelectedItem="{Binding BloodGroup, Mode=TwoWay}"
+                                        ItemsSource="{Binding Source={x:Static vm:StudentAdmissionViewModel.BloodGroupOptions}}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Religion + Category row -->
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Religion" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding Religion, Mode=TwoWay}" Placeholder="e.g. Hindu" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Category" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                                <Picker Title="Select" SelectedItem="{Binding Category, Mode=TwoWay}"
+                                        ItemsSource="{Binding Source={x:Static vm:StudentAdmissionViewModel.CategoryOptions}}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Aadhar -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Aadhar Number" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding AadharNumber, Mode=TwoWay}" Placeholder="12-digit Aadhar number"
+                                   Keyboard="Numeric" MaxLength="12" ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Phone + Email row -->
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Phone" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding Phone, Mode=TwoWay}" Placeholder="+91 ..." Keyboard="Telephone" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Email" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding Email, Mode=TwoWay}" Placeholder="student@email.com" Keyboard="Email" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Previous School -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Previous School" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding PreviousSchool, Mode=TwoWay}" Placeholder="Name of previous school (if any)" ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Step 2: Parent & Address -->
+            <ScrollView IsVisible="{Binding IsStep2}">
+                <VerticalStackLayout Padding="16" Spacing="14">
+
+                    <Label Text="FATHER'S DETAILS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Father's Name" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding FatherName, Mode=TwoWay}" Placeholder="Father's full name" ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Father's Phone" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding FatherPhone, Mode=TwoWay}" Placeholder="+91 ..." Keyboard="Telephone" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Occupation" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding FatherOccupation, Mode=TwoWay}" Placeholder="Occupation" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="MOTHER'S DETAILS" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,6"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Mother's Name" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding MotherName, Mode=TwoWay}" Placeholder="Mother's full name" ReturnType="Next"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Mother's Phone" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding MotherPhone, Mode=TwoWay}" Placeholder="+91 ..." Keyboard="Telephone" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Emergency Contact" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding EmergencyContact, Mode=TwoWay}" Placeholder="+91 ..." Keyboard="Telephone" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="ADDRESS" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,6"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Street Address" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="14,8">
+                            <Editor Text="{Binding Address, Mode=TwoWay}" Placeholder="House/Flat, Street, Area"
+                                    AutoSize="TextChanges" MinimumHeightRequest="72"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="City" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding City, Mode=TwoWay}" Placeholder="City" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="State" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding State, Mode=TwoWay}" Placeholder="State" ReturnType="Next"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Pin Code" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding PinCode, Mode=TwoWay}" Placeholder="110001" Keyboard="Numeric" MaxLength="6" ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Step 3: Academic & Hostel -->
+            <ScrollView IsVisible="{Binding IsStep3}">
+                <VerticalStackLayout Padding="16" Spacing="14">
+
+                    <Label Text="ACADEMIC DETAILS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <!-- Academic Year -->
+                    <VerticalStackLayout Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Academic Year" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                        </Grid>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                            <Picker Title="Select year"
+                                    ItemsSource="{Binding AcademicYears}"
+                                    SelectedItem="{Binding SelectedYear, Mode=TwoWay}"
+                                    ItemDisplayBinding="{Binding Name}"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Class -->
+                    <VerticalStackLayout Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="Class" Style="{StaticResource FieldLabel}"/>
+                            <Label Grid.Column="1" Text="*" FontSize="12" TextColor="{StaticResource Danger}"/>
+                        </Grid>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                            <Picker Title="Select class"
+                                    ItemsSource="{Binding ClassGrades}"
+                                    SelectedItem="{Binding SelectedGrade, Mode=TwoWay}"
+                                    ItemDisplayBinding="{Binding Name}"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Section + Roll Number -->
+                    <Grid ColumnDefinitions="*,10,*">
+                        <VerticalStackLayout Grid.Column="0" Spacing="5">
+                            <Label Text="Section" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                                <Picker Title="Select"
+                                        ItemsSource="{Binding Sections}"
+                                        SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
+                                        ItemDisplayBinding="{Binding Name}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="5">
+                            <Label Text="Roll Number" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding RollNumber, Mode=TwoWay}" Placeholder="e.g. 24" Keyboard="Numeric" ReturnType="Done"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Admission Date -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Admission Date" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}" Padding="14,10">
+                            <DatePicker Date="{Binding AdmissionDate, Mode=TwoWay}" Format="dd/MM/yyyy"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Hostel toggle -->
+                    <Label Text="HOSTEL" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,6"/>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="16,14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                <Label Text="Hostel Resident" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="Allot hostel room for this student" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="{Binding IsHostelResident, Mode=TwoWay}" VerticalOptions="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Hostel fields (visible only when IsHostelResident) -->
+                    <VerticalStackLayout Spacing="14" IsVisible="{Binding ShowHostelFields}">
+
+                        <Grid ColumnDefinitions="*,10,*">
+                            <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                <Label Text="Floor" Style="{StaticResource FieldLabel}"/>
+                                <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                                    <Picker Title="Select floor"
+                                            ItemsSource="{Binding AvailableFloors}"
+                                            SelectedItem="{Binding SelectedFloor, Mode=TwoWay}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" Spacing="5">
+                                <Label Text="Room" Style="{StaticResource FieldLabel}"/>
+                                <Border Style="{StaticResource FormFieldBorder}" Padding="10,0">
+                                    <Picker Title="Select room"
+                                            ItemsSource="{Binding Rooms}"
+                                            SelectedItem="{Binding SelectedRoom, Mode=TwoWay}"
+                                            ItemDisplayBinding="{Binding RoomNumber}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Bed Number" Style="{StaticResource FieldLabel}"/>
+                            <Border Style="{StaticResource FormFieldBorder}">
+                                <Entry Text="{Binding BedNumber, Mode=TwoWay}" Placeholder="e.g. Bed 1" ReturnType="Done"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+
+                    <!-- Notes -->
+                    <Label Text="NOTES" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,6"/>
+                    <Border Style="{StaticResource FormFieldBorder}" Padding="14,8">
+                        <Editor Text="{Binding Notes, Mode=TwoWay}" Placeholder="Any additional notes"
+                                AutoSize="TextChanges" MinimumHeightRequest="72"/>
+                    </Border>
+
+                    <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+            </ScrollView>
+
+        </Grid>
+
+        <!-- ── Bottom navigation bar ── -->
+        <Grid Grid.Row="2"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+              Padding="16,10,16,16"
+              RowDefinitions="Auto,Auto">
+
+            <!-- Error message -->
+            <Border Grid.Row="0"
+                    IsVisible="{Binding HasError}"
+                    BackgroundColor="{StaticResource DangerLight}"
+                    Margin="0,0,0,8"
+                    StrokeThickness="0" StrokeShape="RoundRectangle 8"
+                    Padding="12,8">
+                <Label Text="{Binding StatusMessage}" FontSize="13" TextColor="{StaticResource DangerDark}"/>
+            </Border>
+
+            <!-- Buttons row -->
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+
+                <!-- Back -->
+                <Button Grid.Column="0"
+                        Text="Back"
+                        Style="{StaticResource OutlineButton}"
+                        Command="{Binding PreviousCommand}"
+                        IsVisible="{Binding CanGoBack}"
+                        WidthRequest="90"/>
+
+                <!-- Spacer -->
+                <BoxView Grid.Column="1" BackgroundColor="Transparent"/>
+
+                <!-- Next (steps 1 & 2) -->
+                <Button Grid.Column="2"
+                        Text="Next"
+                        Command="{Binding NextCommand}"
+                        IsVisible="{Binding IsNotLastStep}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        WidthRequest="120" HeightRequest="50"/>
+
+                <!-- Save (step 3) -->
+                <Button Grid.Column="2"
+                        Text="Save"
+                        Style="{StaticResource SuccessButton}"
+                        Command="{Binding SaveCommand}"
+                        IsVisible="{Binding IsLastStep}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        WidthRequest="120" HeightRequest="50"/>
+
+                <!-- Spinner -->
+                <ActivityIndicator Grid.Column="3"
+                                   IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}"
+                                   WidthRequest="32" HeightRequest="32"
+                                   VerticalOptions="Center"/>
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+</ContentPage>

@@ -48,6 +48,9 @@ public class Student
     [MaxLength(100)]
     public string? City { get; set; }
 
+    [MaxLength(100)]
+    public string? State { get; set; }
+
     [MaxLength(10)]
     public string? PinCode { get; set; }
 

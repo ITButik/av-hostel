@@ -42,40 +42,118 @@ public class DatabaseService
 
     private async Task SeedAsync()
     {
-        // Run only on first launch (no users yet)
-        if (await _db!.Table<User>().CountAsync() > 0) return;
+        // ── First-launch only: admin user, academic year, fee categories ──────
 
-        await _db.InsertAsync(new User
+        if (await _db!.Table<User>().CountAsync() == 0)
         {
-            Name = "Administrator",
-            Email = "admin@avhostel.edu",
-            PasswordHash = "changeme", // replace with BCrypt hash before production
-            Role = UserRole.Admin,
-            IsActive = true
-        });
+            await _db.InsertAsync(new User
+            {
+                Name = "Administrator",
+                Email = "admin@avhostel.edu",
+                PasswordHash = "changeme",
+                Role = UserRole.Admin,
+                IsActive = true
+            });
 
-        var now = DateTime.Now;
-        var yearStart = now.Month >= 4
-            ? new DateTime(now.Year, 4, 1)
-            : new DateTime(now.Year - 1, 4, 1);
-        var yearLabel = $"{yearStart.Year}-{(yearStart.Year + 1) % 100:00}";
+            var now = DateTime.Now;
+            var yearStart = now.Month >= 4
+                ? new DateTime(now.Year, 4, 1)
+                : new DateTime(now.Year - 1, 4, 1);
+            var yearLabel = $"{yearStart.Year}-{(yearStart.Year + 1) % 100:00}";
 
-        await _db.InsertAsync(new AcademicYear
+            await _db.InsertAsync(new AcademicYear
+            {
+                Name = yearLabel,
+                StartDate = yearStart,
+                EndDate = yearStart.AddYears(1).AddDays(-1),
+                IsCurrent = true
+            });
+
+            await _db.InsertAllAsync(new[]
+            {
+                new FeeCategory { Name = "Tuition Fee",    IsMonthly = true,  DisplayOrder = 1 },
+                new FeeCategory { Name = "Hostel Fee",     IsMonthly = true,  IsHostelFee = true, DisplayOrder = 2 },
+                new FeeCategory { Name = "Exam Fee",       IsMonthly = false, DisplayOrder = 3 },
+                new FeeCategory { Name = "Transport Fee",  IsMonthly = true,  DisplayOrder = 4 },
+                new FeeCategory { Name = "Annual Charges", IsMonthly = false, DisplayOrder = 5 },
+            });
+        }
+
+        // ── Class grades + sections (runs whenever table is empty) ────────────
+
+        if (await _db.Table<ClassGrade>().CountAsync() == 0)
         {
-            Name = yearLabel,
-            StartDate = yearStart,
-            EndDate = yearStart.AddYears(1).AddDays(-1),
-            IsCurrent = true
-        });
+            var currentYear = await _db.Table<AcademicYear>()
+                                       .Where(y => y.IsCurrent)
+                                       .FirstOrDefaultAsync();
+            if (currentYear != null)
+            {
+                string[] classNames =
+                {
+                    "Class I", "Class II", "Class III", "Class IV", "Class V",
+                    "Class VI", "Class VII", "Class VIII", "Class IX", "Class X",
+                    "Class XI", "Class XII"
+                };
 
-        await _db.InsertAllAsync(new[]
+                var grades = classNames.Select((name, i) => new ClassGrade
+                {
+                    Name = name,
+                    DisplayOrder = i + 1,
+                    AcademicYearId = currentYear.Id
+                }).ToList();
+
+                await _db.InsertAllAsync(grades);
+
+                // Reload to get assigned IDs
+                grades = await _db.Table<ClassGrade>()
+                                  .Where(g => g.AcademicYearId == currentYear.Id)
+                                  .OrderBy(g => g.DisplayOrder)
+                                  .ToListAsync();
+
+                var sections = new List<Section>();
+                foreach (var grade in grades)
+                {
+                    sections.Add(new Section { Name = "A", ClassGradeId = grade.Id });
+                    sections.Add(new Section { Name = "B", ClassGradeId = grade.Id });
+                    sections.Add(new Section { Name = "C", ClassGradeId = grade.Id });
+                }
+                await _db.InsertAllAsync(sections);
+            }
+        }
+
+        // ── Hostel rooms (runs whenever table is empty) ───────────────────────
+
+        if (await _db.Table<Room>().CountAsync() == 0)
         {
-            new FeeCategory { Name = "Tuition Fee",    IsMonthly = true,  DisplayOrder = 1 },
-            new FeeCategory { Name = "Hostel Fee",     IsMonthly = true,  IsHostelFee = true, DisplayOrder = 2 },
-            new FeeCategory { Name = "Exam Fee",       IsMonthly = false, DisplayOrder = 3 },
-            new FeeCategory { Name = "Transport Fee",  IsMonthly = true,  DisplayOrder = 4 },
-            new FeeCategory { Name = "Annual Charges", IsMonthly = false, DisplayOrder = 5 },
-        });
+            // Single hostel block as the parent entity (required by schema)
+            var hostelId = await _db.InsertAsync(new HostelBlock
+            {
+                Name = "Hostel", Type = HostelType.Mixed, IsActive = true
+            });
+            var hostel = await _db.Table<HostelBlock>().FirstOrDefaultAsync();
+
+            if (hostel != null)
+            {
+                var rooms = new List<Room>();
+                // 3 floors, 6 rooms each — room numbers carry floor prefix (101, 102 … 306)
+                for (int floor = 1; floor <= 3; floor++)
+                {
+                    for (int r = 1; r <= 6; r++)
+                    {
+                        rooms.Add(new Room
+                        {
+                            RoomNumber = $"{floor}{r:D2}",
+                            BlockId = hostel.Id,
+                            Capacity = 4,
+                            Floor = floor,
+                            RoomType = RoomTypes.Sharing,
+                            IsActive = true
+                        });
+                    }
+                }
+                await _db.InsertAllAsync(rooms);
+            }
+        }
     }
 
     private SQLiteAsyncConnection Db =>
@@ -272,6 +350,15 @@ public class DatabaseService
             .ToListAsync();
         return list;
     }
+
+    public async Task<List<int>> GetAvailableFloorsAsync()
+    {
+        var rooms = await Db.Table<Room>().Where(r => r.IsActive).ToListAsync();
+        return rooms.Select(r => r.Floor).Distinct().OrderBy(f => f).ToList();
+    }
+
+    public Task<List<Room>> GetRoomsByFloorAsync(int floor) =>
+        Db.Table<Room>().Where(r => r.IsActive && r.Floor == floor).OrderBy(r => r.RoomNumber).ToListAsync();
 
     public Task<int> SaveRoomAsync(Room room) =>
         room.Id == 0 ? Db.InsertAsync(room) : Db.UpdateAsync(room);

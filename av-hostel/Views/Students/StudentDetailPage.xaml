@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Students.StudentDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Student"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="*">
+
+        <!-- Loading overlay -->
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                           Color="{StaticResource Primary}"
+                           HorizontalOptions="Center" VerticalOptions="Center"/>
+
+        <ScrollView IsVisible="{Binding IsNotBusy}">
+            <VerticalStackLayout Spacing="0">
+
+                <!-- ── Header card ── -->
+                <Border BackgroundColor="{StaticResource Primary}"
+                        StrokeThickness="0"
+                        Padding="20,24,20,28">
+                    <VerticalStackLayout Spacing="12">
+
+                        <!-- Avatar + name -->
+                        <HorizontalStackLayout Spacing="16" VerticalOptions="Center">
+                            <Border WidthRequest="64" HeightRequest="64"
+                                    StrokeThickness="0" StrokeShape="RoundRectangle 32"
+                                    BackgroundColor="{Binding AvatarColor}">
+                                <Label Text="{Binding Initials}"
+                                       FontSize="22" FontAttributes="Bold"
+                                       TextColor="White"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <Label Text="{Binding FullName}"
+                                       FontSize="20" FontAttributes="Bold" TextColor="White"/>
+                                <Label Text="{Binding AdmissionNumber}"
+                                       FontSize="13" TextColor="#BFDBFE"/>
+                                <Border BackgroundColor="#1D4ED8" StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8" Padding="8,3"
+                                        HorizontalOptions="Start">
+                                    <Label Text="{Binding StatusText}"
+                                           FontSize="11" FontAttributes="Bold" TextColor="White"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+
+                        <!-- Class info row -->
+                        <Grid ColumnDefinitions="*,*,*" BackgroundColor="#1E40AF"
+                              Padding="12,10">
+                            <VerticalStackLayout Grid.Column="0" HorizontalOptions="Center" Spacing="2">
+                                <Label Text="{Binding ClassName}" FontSize="14" FontAttributes="Bold"
+                                       TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="Class" FontSize="10" TextColor="#BFDBFE" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" Spacing="2">
+                                <Label Text="{Binding SectionName}" FontSize="14" FontAttributes="Bold"
+                                       TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="Section" FontSize="10" TextColor="#BFDBFE" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" HorizontalOptions="Center" Spacing="2">
+                                <Label Text="{Binding RollNumber}" FontSize="14" FontAttributes="Bold"
+                                       TextColor="White" HorizontalOptions="Center"/>
+                                <Label Text="Roll No." FontSize="10" TextColor="#BFDBFE" HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ── Quick Actions ── -->
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                        StrokeThickness="0" Padding="16,14" Margin="0,0,0,1">
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+
+                        <Button Grid.Column="0" Text="Edit"
+                                Command="{Binding EditCommand}"
+                                HeightRequest="44" FontSize="13"/>
+
+                        <Button Grid.Column="1" Text="Fee"
+                                Style="{StaticResource OutlineButton}"
+                                Command="{Binding CollectFeeCommand}"
+                                HeightRequest="44" FontSize="13"/>
+
+                        <Button Grid.Column="2" Text="Promote"
+                                Style="{StaticResource OutlineButton}"
+                                Command="{Binding PromoteCommand}"
+                                HeightRequest="44" FontSize="13"/>
+
+                        <Button Grid.Column="3"
+                                Text="{Binding DeactivateText}"
+                                Style="{StaticResource DangerButton}"
+                                Command="{Binding DeactivateCommand}"
+                                HeightRequest="44" FontSize="13"/>
+
+                    </Grid>
+                </Border>
+
+                <!-- Transfer action -->
+                <Border BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                        StrokeThickness="0" Padding="16,0,16,14" Margin="0,0,0,8">
+                    <Button Text="Issue Transfer Certificate (TC)"
+                            Style="{StaticResource OutlineButton}"
+                            Command="{Binding TransferCommand}"
+                            HorizontalOptions="Fill"/>
+                </Border>
+
+                <VerticalStackLayout Padding="16,0" Spacing="14">
+
+                    <!-- ── Personal Info ── -->
+                    <Label Text="PERSONAL INFORMATION" Style="{StaticResource SettingsGroupTitle}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Date of Birth" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding DateOfBirth}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Gender" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding Gender}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Blood Group" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding BloodGroup}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Category" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding Category}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Phone" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding Phone}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Email" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding Email}" Style="{StaticResource SettingsItemLabel}" LineBreakMode="TailTruncation"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                            <VerticalStackLayout Padding="16,12" Spacing="2">
+                                <Label Text="Address" Style="{StaticResource FieldLabel}"/>
+                                <Label Text="{Binding Address}" Style="{StaticResource SettingsItemLabel}"/>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ── Academic Info ── -->
+                    <Label Text="ACADEMIC INFORMATION" Style="{StaticResource SettingsGroupTitle}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Academic Year" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding AcademicYear}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Admission Date" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding AdmissionDate}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ── Parent Info ── -->
+                    <Label Text="PARENT / GUARDIAN" Style="{StaticResource SettingsGroupTitle}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Father's Name" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding FatherName}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Father's Phone" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding FatherPhone}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Mother's Name" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding MotherName}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Mother's Phone" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding MotherPhone}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                            <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+                            <VerticalStackLayout Padding="16,12" Spacing="2">
+                                <Label Text="Emergency Contact" Style="{StaticResource FieldLabel}"/>
+                                <Label Text="{Binding EmergencyContact}" Style="{StaticResource SettingsItemLabel}"/>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ── Hostel Info (shown only if hostel resident) ── -->
+                    <Label Text="HOSTEL" Style="{StaticResource SettingsGroupTitle}" IsVisible="{Binding HasHostelInfo}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="0" IsVisible="{Binding HasHostelInfo}">
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,*" Padding="16,12">
+                                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                    <Label Text="Room" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding HostelRoom}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Bed" Style="{StaticResource FieldLabel}"/>
+                                    <Label Text="{Binding HostelBed}" Style="{StaticResource SettingsItemLabel}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ── Notes ── -->
+                    <Label Text="NOTES" Style="{StaticResource SettingsGroupTitle}" IsVisible="{Binding HasNotes}"/>
+                    <Border Style="{StaticResource CardBorder}" IsVisible="{Binding HasNotes}">
+                        <Label Text="{Binding Notes}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                    </Border>
+
+                    <BoxView HeightRequest="24" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

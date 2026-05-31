@@ -1,180 +1,337 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="av_hostel.Views.Students.StudentsPage"
+    x:Name="ThisPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:av_hostel.ViewModels.Students"
     Title="Students"
     BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
-        <!-- Search Bar -->
-        <Grid Grid.Row="0" Padding="16,12,16,0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
-            <Border Grid.Column="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
-                    Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 10"
-                    Padding="12,0">
+        <!-- Search bar -->
+        <Grid Grid.Row="0" Padding="16,12,16,0" ColumnDefinitions="*">
+            <Border
+                BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,0">
                 <SearchBar
-                    Placeholder="Search students..."
+                    Text="{Binding SearchText, Mode=TwoWay}"
+                    Placeholder="Search by name or admission no."
                     BackgroundColor="Transparent"
-                    HeightRequest="44"/>
+                    HeightRequest="46"/>
             </Border>
-            <Button Grid.Column="1"
-                    Text="Filter"
-                    Style="{StaticResource OutlineButton}"
-                    HeightRequest="44"
-                    WidthRequest="72"/>
         </Grid>
 
-        <!-- Filter Chips -->
-        <ScrollView Grid.Row="1" Orientation="Horizontal" Padding="16,12" HorizontalScrollBarVisibility="Never">
+        <!-- Filter chips -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" Padding="16,10,16,0"
+                    HorizontalScrollBarVisibility="Never">
             <HorizontalStackLayout Spacing="8">
-                <Border Style="{StaticResource ChipSelected}">
-                    <Label Text="All" Style="{StaticResource ChipTextSelected}"/>
+
+                <!-- All -->
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsAllSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="All" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsAllSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="All"/>
+                    </Border.GestureRecognizers>
                 </Border>
-                <Border Style="{StaticResource ChipUnselected}">
-                    <Label Text="Active" Style="{StaticResource ChipTextUnselected}"/>
+
+                <!-- Active -->
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsActiveSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="Active" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsActiveSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Active"/>
+                    </Border.GestureRecognizers>
                 </Border>
-                <Border Style="{StaticResource ChipUnselected}">
-                    <Label Text="Inactive" Style="{StaticResource ChipTextUnselected}"/>
+
+                <!-- Inactive -->
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsInactiveSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="Inactive" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsInactiveSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Inactive"/>
+                    </Border.GestureRecognizers>
                 </Border>
-                <Border Style="{StaticResource ChipUnselected}">
-                    <Label Text="Hostel" Style="{StaticResource ChipTextUnselected}"/>
+
+                <!-- Hostel -->
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsHostelSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="Hostel" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsHostelSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Hostel"/>
+                    </Border.GestureRecognizers>
                 </Border>
-                <Border Style="{StaticResource ChipUnselected}">
-                    <Label Text="Day Scholar" Style="{StaticResource ChipTextUnselected}"/>
+
+                <!-- Day Scholar -->
+                <Border StrokeShape="RoundRectangle 16" Padding="14,6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
+                            <Setter Property="StrokeThickness" Value="1"/>
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsDayScholarSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="Stroke" Value="Transparent"/>
+                                    <Setter Property="StrokeThickness" Value="0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Label Text="Day Scholar" FontSize="13">
+                        <Label.Style>
+                            <Style TargetType="Label">
+                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDayScholarSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="White"/>
+                                        <Setter Property="FontAttributes" Value="Bold"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Label.Style>
+                    </Label>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FilterCommand}" CommandParameter="Day Scholar"/>
+                    </Border.GestureRecognizers>
                 </Border>
+
             </HorizontalStackLayout>
         </ScrollView>
 
-        <!-- Student List -->
-        <ScrollView Grid.Row="2" Padding="16,0,16,0">
-            <VerticalStackLayout Spacing="10">
+        <!-- Count label -->
+        <Label Grid.Row="2"
+               Text="{Binding CountLabel}"
+               FontSize="12"
+               TextColor="{StaticResource TextTertiary}"
+               Margin="20,6,16,4"/>
 
-                <!-- Student Card -->
-                <Border Style="{StaticResource CardBorder}" Padding="14">
-                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                BackgroundColor="{StaticResource PrimaryContainer}">
-                            <Label Text="RK" Style="{StaticResource AvatarInitial}"
-                                   TextColor="{StaticResource Primary}" FontSize="14"/>
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                            <Label Text="Rahul Kumar"
-                                   FontSize="15" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                            <Label Text="Class X-A  •  Roll No. 12"
-                                   FontSize="12"
-                                   TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="STU-2024-001"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextTertiary}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Border Style="{StaticResource BadgeSuccess}">
-                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
-                            </Border>
-                            <Border Style="{StaticResource BadgeInfo}">
-                                <Label Text="Hostel" Style="{StaticResource BadgeTextInfo}"/>
-                            </Border>
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
+        <!-- Student list -->
+        <Grid Grid.Row="3">
 
-                <Border Style="{StaticResource CardBorder}" Padding="14">
-                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                BackgroundColor="{StaticResource SuccessLight}">
-                            <Label Text="PS" Style="{StaticResource AvatarInitial}"
-                                   TextColor="{StaticResource Success}" FontSize="14"/>
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                            <Label Text="Priya Singh"
-                                   FontSize="15" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                            <Label Text="Class XI-B  •  Roll No. 7"
-                                   FontSize="12"
-                                   TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="STU-2024-002"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextTertiary}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Border Style="{StaticResource BadgeSuccess}">
-                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
-                            </Border>
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
+            <!-- Loading -->
+            <ActivityIndicator
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="{StaticResource Primary}"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"/>
 
-                <Border Style="{StaticResource CardBorder}" Padding="14">
-                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                BackgroundColor="{StaticResource WarningLight}">
-                            <Label Text="AV" Style="{StaticResource AvatarInitial}"
-                                   TextColor="{StaticResource Warning}" FontSize="14"/>
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                            <Label Text="Amit Verma"
-                                   FontSize="15" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                            <Label Text="Class XII-A  •  Roll No. 3"
-                                   FontSize="12"
-                                   TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="STU-2024-003"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextTertiary}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Border Style="{StaticResource BadgeSuccess}">
-                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
-                            </Border>
-                            <Border Style="{StaticResource BadgeInfo}">
-                                <Label Text="Hostel" Style="{StaticResource BadgeTextInfo}"/>
-                            </Border>
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-
-                <Border Style="{StaticResource CardBorder}" Padding="14">
-                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
-                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
-                                BackgroundColor="{StaticResource DangerLight}">
-                            <Label Text="NK" Style="{StaticResource AvatarInitial}"
-                                   TextColor="{StaticResource Danger}" FontSize="14"/>
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                            <Label Text="Neha Kumari"
-                                   FontSize="15" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                            <Label Text="Class IX-C  •  Roll No. 19"
-                                   FontSize="12"
-                                   TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="STU-2024-004"
-                                   FontSize="11"
-                                   TextColor="{StaticResource TextTertiary}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
-                            <Border Style="{StaticResource BadgeWarning}">
-                                <Label Text="Inactive" Style="{StaticResource BadgeTextWarning}"/>
-                            </Border>
-                        </VerticalStackLayout>
-                    </Grid>
-                </Border>
-
-                <!-- Bottom padding for FAB -->
-                <BoxView HeightRequest="72" BackgroundColor="Transparent"/>
-
+            <!-- Empty state -->
+            <VerticalStackLayout
+                IsVisible="{Binding IsEmpty}"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Spacing="8">
+                <Label Text="No students found"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
+                       HorizontalOptions="Center"/>
+                <Label Text="Tap + to add a new student"
+                       FontSize="13"
+                       TextColor="{StaticResource TextTertiary}"
+                       HorizontalOptions="Center"/>
             </VerticalStackLayout>
-        </ScrollView>
 
-        <!-- FAB -->
-        <Button Grid.Row="2"
-                Text="+"
-                Style="{StaticResource FAB}"/>
+            <!-- CollectionView -->
+            <CollectionView
+                ItemsSource="{Binding Students}"
+                IsVisible="{Binding IsNotBusy}"
+                SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StudentListItem">
+                        <Border Style="{StaticResource CardBorder}" Margin="16,0,16,10" Padding="14">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.SelectCommand, Source={x:Reference ThisPage}}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="46,*,Auto" ColumnSpacing="12">
+
+                                <!-- Avatar -->
+                                <Border Grid.Column="0"
+                                        WidthRequest="46" HeightRequest="46"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 23"
+                                        BackgroundColor="{Binding AvatarColor}">
+                                    <Label Text="{Binding Initials}"
+                                           FontSize="15" FontAttributes="Bold"
+                                           TextColor="White"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"/>
+                                </Border>
+
+                                <!-- Info -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                    <Label Text="{Binding FullName}"
+                                           FontSize="15" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                    <Label Text="{Binding ClassInfo}"
+                                           FontSize="12"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                    <Label Text="{Binding AdmissionNumber}"
+                                           FontSize="11"
+                                           TextColor="{StaticResource TextTertiary}"/>
+                                </VerticalStackLayout>
+
+                                <!-- Badges -->
+                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                                    <Border>
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource SuccessLight}"/>
+                                                <Setter Property="Stroke" Value="Transparent"/>
+                                                <Setter Property="StrokeThickness" Value="0"/>
+                                                <Setter Property="StrokeShape" Value="RoundRectangle 8"/>
+                                                <Setter Property="Padding" Value="8,3"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsActive}" Value="False">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource WarningLight}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Label FontSize="11" FontAttributes="Bold">
+                                            <Label.Style>
+                                                <Style TargetType="Label">
+                                                    <Setter Property="Text" Value="Active"/>
+                                                    <Setter Property="TextColor" Value="{StaticResource SuccessDark}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="Text" Value="Inactive"/>
+                                                            <Setter Property="TextColor" Value="{StaticResource WarningDark}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Label.Style>
+                                        </Label>
+                                    </Border>
+                                    <Border Style="{StaticResource BadgeInfo}" IsVisible="{Binding IsHostelResident}">
+                                        <Label Text="Hostel" Style="{StaticResource BadgeTextInfo}"/>
+                                    </Border>
+                                </VerticalStackLayout>
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="80" BackgroundColor="Transparent"/>
+                </CollectionView.Footer>
+            </CollectionView>
+
+            <!-- FAB -->
+            <Button Text="+"
+                    Style="{StaticResource FAB}"
+                    Command="{Binding AddCommand}"/>
+
+        </Grid>
 
     </Grid>
-
 </ContentPage>
