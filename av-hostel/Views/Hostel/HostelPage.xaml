@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Hostel.HostelPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Hostel"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Occupancy Summary -->
+        <VerticalStackLayout Grid.Row="0" Padding="16,14,16,0" Spacing="12">
+
+            <Border Style="{StaticResource CardBorder}" Padding="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0" Spacing="8">
+                        <Label Text="Overall Occupancy"
+                               FontSize="14"
+                               TextColor="{StaticResource TextSecondary}"/>
+                        <Label Text="45 / 50 Beds"
+                               FontSize="24" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        <ProgressBar
+                            Progress="0.9"
+                            ProgressColor="{StaticResource Primary}"
+                            HeightRequest="6"
+                            HorizontalOptions="Fill"/>
+                        <Label Text="90% occupied  •  5 beds available"
+                               FontSize="12"
+                               TextColor="{StaticResource TextSecondary}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" HorizontalOptions="End" Spacing="8">
+                        <Border Style="{StaticResource BadgeSuccess}">
+                            <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Quick stats row -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Border Grid.Column="0" Style="{StaticResource OutlinedCardBorder}" Padding="12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="10" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Primary}" HorizontalOptions="Center"/>
+                        <Label Text="Rooms" FontSize="11" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource OutlinedCardBorder}" Padding="12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="45" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Success}" HorizontalOptions="Center"/>
+                        <Label Text="Occupied" FontSize="11" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource OutlinedCardBorder}" Padding="12">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="5" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Warning}" HorizontalOptions="Center"/>
+                        <Label Text="Vacant" FontSize="11" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+        </VerticalStackLayout>
+
+        <!-- Rooms List -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,*">
+
+            <Grid Grid.Row="0" Padding="16,14,16,6">
+                <Label Text="Rooms" Style="{StaticResource SectionTitle}" VerticalOptions="Center"/>
+                <ScrollView HorizontalOptions="End" VerticalOptions="Center"
+                            Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="8">
+                        <Border Style="{StaticResource ChipSelected}">
+                            <Label Text="All" Style="{StaticResource ChipTextSelected}"/>
+                        </Border>
+                        <Border Style="{StaticResource ChipUnselected}">
+                            <Label Text="Occupied" Style="{StaticResource ChipTextUnselected}"/>
+                        </Border>
+                        <Border Style="{StaticResource ChipUnselected}">
+                            <Label Text="Vacant" Style="{StaticResource ChipTextUnselected}"/>
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </Grid>
+
+            <ScrollView Grid.Row="1" Padding="16,0">
+                <VerticalStackLayout Spacing="10">
+
+                    <!-- Room Card -->
+                    <Border Style="{StaticResource CardBorder}" Padding="14">
+                        <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                    BackgroundColor="{StaticResource PrimaryContainer}"
+                                    WidthRequest="48" HeightRequest="48">
+                                <Label Text="101" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Room 101"
+                                       FontSize="15" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Boys  •  4-Bed Sharing"
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                <ProgressBar Progress="1.0" ProgressColor="{StaticResource Danger}" HeightRequest="4"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
+                                <Label Text="4/4"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{StaticResource Danger}"
+                                       HorizontalOptions="End"/>
+                                <Border Style="{StaticResource BadgeDanger}" HorizontalOptions="End">
+                                    <Label Text="Full" Style="{StaticResource BadgeTextDanger}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="14">
+                        <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                    BackgroundColor="{StaticResource SuccessLight}"
+                                    WidthRequest="48" HeightRequest="48">
+                                <Label Text="102" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{StaticResource Success}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Room 102"
+                                       FontSize="15" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Boys  •  4-Bed Sharing"
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                <ProgressBar Progress="0.75" ProgressColor="{StaticResource Success}" HeightRequest="4"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
+                                <Label Text="3/4"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{StaticResource Success}"
+                                       HorizontalOptions="End"/>
+                                <Border Style="{StaticResource BadgeSuccess}" HorizontalOptions="End">
+                                    <Label Text="1 Vacant" Style="{StaticResource BadgeTextSuccess}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="14">
+                        <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                    BackgroundColor="{StaticResource InfoLight}"
+                                    WidthRequest="48" HeightRequest="48">
+                                <Label Text="201" FontSize="13" FontAttributes="Bold"
+                                       TextColor="{StaticResource Info}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Room 201"
+                                       FontSize="15" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Girls  •  4-Bed Sharing"
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                <ProgressBar Progress="0.5" ProgressColor="{StaticResource Info}" HeightRequest="4"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
+                                <Label Text="2/4"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{StaticResource Info}"
+                                       HorizontalOptions="End"/>
+                                <Border Style="{StaticResource BadgeInfo}" HorizontalOptions="End">
+                                    <Label Text="2 Vacant" Style="{StaticResource BadgeTextInfo}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <BoxView HeightRequest="72" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+            </ScrollView>
+
+        </Grid>
+
+        <!-- FAB -->
+        <Button Grid.Row="1"
+                Text="+"
+                Style="{StaticResource FAB}"/>
+
+    </Grid>
+
+</ContentPage>

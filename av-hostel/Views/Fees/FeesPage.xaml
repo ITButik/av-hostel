@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Fees.FeesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Fee Management"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Summary Cards -->
+        <ScrollView Grid.Row="0" Orientation="Horizontal" Padding="16,14,16,0" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="12">
+
+                <Border Style="{StaticResource StatCardBorder}"
+                        BackgroundColor="{StaticResource SuccessLight}"
+                        WidthRequest="150">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Collected" Style="{StaticResource StatLabel}"/>
+                        <Label Text="₹3,42,500" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Success}"/>
+                        <Label Text="This month" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource StatCardBorder}"
+                        BackgroundColor="{StaticResource WarningLight}"
+                        WidthRequest="150">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Pending" Style="{StaticResource StatLabel}"/>
+                        <Label Text="₹87,000" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Warning}"/>
+                        <Label Text="23 students" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource StatCardBorder}"
+                        BackgroundColor="{StaticResource DangerLight}"
+                        WidthRequest="150">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Overdue" Style="{StaticResource StatLabel}"/>
+                        <Label Text="₹24,500" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Danger}"/>
+                        <Label Text="8 students" FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Fee Transactions List -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*">
+
+            <!-- Search -->
+            <Border Grid.Row="0"
+                    Margin="16,14,16,0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                    Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="12,0">
+                <SearchBar Placeholder="Search by student name or ID..." BackgroundColor="Transparent" HeightRequest="44"/>
+            </Border>
+
+            <!-- Filter Row -->
+            <ScrollView Grid.Row="1" Orientation="Horizontal" Padding="16,10" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="8">
+                    <Border Style="{StaticResource ChipSelected}">
+                        <Label Text="All" Style="{StaticResource ChipTextSelected}"/>
+                    </Border>
+                    <Border Style="{StaticResource ChipUnselected}">
+                        <Label Text="Paid" Style="{StaticResource ChipTextUnselected}"/>
+                    </Border>
+                    <Border Style="{StaticResource ChipUnselected}">
+                        <Label Text="Pending" Style="{StaticResource ChipTextUnselected}"/>
+                    </Border>
+                    <Border Style="{StaticResource ChipUnselected}">
+                        <Label Text="Overdue" Style="{StaticResource ChipTextUnselected}"/>
+                    </Border>
+                    <Border Style="{StaticResource ChipUnselected}">
+                        <Label Text="Hostel" Style="{StaticResource ChipTextUnselected}"/>
+                    </Border>
+                </HorizontalStackLayout>
+            </ScrollView>
+
+            <!-- List -->
+            <ScrollView Grid.Row="2" Padding="16,0">
+                <VerticalStackLayout Spacing="10">
+
+                    <Border Style="{StaticResource CardBorder}" Padding="14">
+                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                    BackgroundColor="{StaticResource PrimaryContainer}">
+                                <Label Text="RK" Style="{StaticResource AvatarInitial}"
+                                       TextColor="{StaticResource Primary}" FontSize="14"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Rahul Kumar"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Tuition Fee  •  June 2026"
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                <Label Text="Receipt: RCP-2026-0042"
+                                       FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
+                                <Label Text="₹5,000"
+                                       FontSize="15" FontAttributes="Bold"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       HorizontalOptions="End"/>
+                                <Border Style="{StaticResource BadgeSuccess}" HorizontalOptions="End">
+                                    <Label Text="Paid" Style="{StaticResource BadgeTextSuccess}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="14">
+                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                    BackgroundColor="{StaticResource WarningLight}">
+                                <Label Text="AV" Style="{StaticResource AvatarInitial}"
+                                       TextColor="{StaticResource Warning}" FontSize="14"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Amit Verma"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Hostel Fee  •  June 2026"
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                <Label Text="Due: 05 Jun 2026"
+                                       FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
+                                <Label Text="₹8,500"
+                                       FontSize="15" FontAttributes="Bold"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       HorizontalOptions="End"/>
+                                <Border Style="{StaticResource BadgeWarning}" HorizontalOptions="End">
+                                    <Label Text="Pending" Style="{StaticResource BadgeTextWarning}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Padding="14">
+                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                            <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                    BackgroundColor="{StaticResource DangerLight}">
+                                <Label Text="NK" Style="{StaticResource AvatarInitial}"
+                                       TextColor="{StaticResource Danger}" FontSize="14"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                                <Label Text="Neha Kumari"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Tuition Fee  •  May 2026"
+                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                                <Label Text="Overdue: 31 May 2026"
+                                       FontSize="11" TextColor="{StaticResource Danger}"/>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="4">
+                                <Label Text="₹5,000"
+                                       FontSize="15" FontAttributes="Bold"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       HorizontalOptions="End"/>
+                                <Border Style="{StaticResource BadgeDanger}" HorizontalOptions="End">
+                                    <Label Text="Overdue" Style="{StaticResource BadgeTextDanger}"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <BoxView HeightRequest="72" BackgroundColor="Transparent"/>
+                </VerticalStackLayout>
+            </ScrollView>
+
+        </Grid>
+
+        <!-- FAB -->
+        <Button Grid.Row="1"
+                Text="+"
+                Style="{StaticResource FAB}"/>
+
+    </Grid>
+
+</ContentPage>

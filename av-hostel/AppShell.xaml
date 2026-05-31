@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="av_hostel.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:dashboard="clr-namespace:av_hostel.Views.Dashboard"
+    xmlns:students="clr-namespace:av_hostel.Views.Students"
+    xmlns:fees="clr-namespace:av_hostel.Views.Fees"
+    xmlns:hostel="clr-namespace:av_hostel.Views.Hostel"
+    xmlns:reports="clr-namespace:av_hostel.Views.Reports"
+    xmlns:school="clr-namespace:av_hostel.Views.School"
+    xmlns:users="clr-namespace:av_hostel.Views.Users"
+    xmlns:backup="clr-namespace:av_hostel.Views.Backup"
+    FlyoutBehavior="Flyout"
+    Shell.BackgroundColor="{StaticResource Primary}"
+    Shell.ForegroundColor="White"
+    Shell.TitleColor="White"
+    Shell.FlyoutBackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}">
+
+    <!-- Flyout Header -->
+    <Shell.FlyoutHeader>
+        <Grid BackgroundColor="{StaticResource Primary}" Padding="20,44,20,20">
+            <VerticalStackLayout Spacing="2">
+                <Label
+                    Text="AV Hostel"
+                    FontSize="22"
+                    FontAttributes="Bold"
+                    TextColor="White"/>
+                <Label
+                    Text="School Management System"
+                    FontSize="12"
+                    TextColor="{StaticResource Secondary}"/>
+            </VerticalStackLayout>
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <!-- ── Main Navigation ── -->
+
+    <FlyoutItem Title="Dashboard">
+        <ShellContent
+            Route="dashboard"
+            ContentTemplate="{DataTemplate dashboard:DashboardPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Students">
+        <ShellContent
+            Route="students"
+            ContentTemplate="{DataTemplate students:StudentsPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Fee Management">
+        <ShellContent
+            Route="fees"
+            ContentTemplate="{DataTemplate fees:FeesPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Hostel">
+        <ShellContent
+            Route="hostel"
+            ContentTemplate="{DataTemplate hostel:HostelPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Reports">
+        <ShellContent
+            Route="reports"
+            ContentTemplate="{DataTemplate reports:ReportsPage}"/>
+    </FlyoutItem>
+
+    <!-- ── Administration ── -->
+
+    <FlyoutItem Title="School Configuration">
+        <ShellContent
+            Route="schoolconfig"
+            ContentTemplate="{DataTemplate school:SchoolConfigPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="User Management">
+        <ShellContent
+            Route="users"
+            ContentTemplate="{DataTemplate users:UsersPage}"/>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Backup &amp; Restore">
+        <ShellContent
+            Route="backup"
+            ContentTemplate="{DataTemplate backup:BackupPage}"/>
+    </FlyoutItem>
+
+    <!-- Flyout Footer -->
+    <Shell.FlyoutFooter>
+        <Grid Padding="20,12" BackgroundColor="Transparent">
+            <Label
+                Text="AV Hostel v1.0.0"
+                FontSize="12"
+                TextColor="{AppThemeBinding Light={StaticResource TextTertiary}, Dark={StaticResource DarkTextSecondary}}"
+                HorizontalOptions="Center"/>
+        </Grid>
+    </Shell.FlyoutFooter>
+
+</Shell>

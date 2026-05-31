@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.School.SchoolConfigPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="School Configuration"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="24">
+
+            <!-- School Information -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="School Information" Style="{StaticResource SettingsGroupTitle}"/>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="School Name" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="AV Public School" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Address" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="123, School Road, City — 110001" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Principal" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="Dr. Rajesh Sharma" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Contact &amp; Email" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="+91 98765 43210  •  info@avschool.edu" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Academic Year -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Academic Year" Style="{StaticResource SettingsGroupTitle}"/>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Current Academic Year" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="2025 – 2026" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource BadgeSuccess}" VerticalOptions="Center">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Classes Offered" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="Class I – XII" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Sections per Class" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="A, B, C" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Fee Structure -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Fee Structure" Style="{StaticResource SettingsGroupTitle}"/>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Tuition Fee (per month)" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="₹3,500 – ₹6,000 (varies by class)" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Hostel Fee (per month)" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="₹8,500 (boarding + meals)" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Late Fee Penalty" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="₹50 per day after due date" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Notifications -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Notifications" Style="{StaticResource SettingsGroupTitle}"/>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Fee Due Reminder" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="3 days before due date" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="True" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="SMS Alerts" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="For fee receipts and admissions" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="False" VerticalOptions="Center"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="Transparent"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

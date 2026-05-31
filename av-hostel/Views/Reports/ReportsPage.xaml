@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Reports.ReportsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Reports"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="20">
+
+            <!-- Report Categories -->
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Generate Report" Style="{StaticResource SectionTitle}"/>
+
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource ReportCategoryCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource PrimaryContainer}">
+                                <Label Text="S" FontSize="20" FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <Label Text="Student Reports"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Admission list, attendance, progress"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource ReportCategoryCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource SuccessLight}">
+                                <Label Text="₹" FontSize="20" FontAttributes="Bold"
+                                       TextColor="{StaticResource Success}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <Label Text="Fee Reports"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Collections, dues, receipts"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource ReportCategoryCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource InfoLight}">
+                                <Label Text="H" FontSize="20" FontAttributes="Bold"
+                                       TextColor="{StaticResource Info}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <Label Text="Hostel Reports"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Occupancy, allotments, vacancies"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ReportCategoryCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource WarningLight}">
+                                <Label Text="A" FontSize="20" FontAttributes="Bold"
+                                       TextColor="{StaticResource Warning}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <Label Text="Attendance"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Daily, monthly, class-wise"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource ReportCategoryCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource DangerLight}">
+                                <Label Text="D" FontSize="20" FontAttributes="Bold"
+                                       TextColor="{StaticResource Danger}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <Label Text="Due Summary"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Pending &amp; overdue fees list"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource ReportCategoryCard}">
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="{StaticResource SurfaceVariant}">
+                                <Label Text="C" FontSize="20" FontAttributes="Bold"
+                                       TextColor="{StaticResource TextSecondary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                            </Border>
+                            <Label Text="Custom Report"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Build your own report"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}"/>
+                        </VerticalStackLayout>
+                    </Border>
+
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- Recent Reports -->
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Recent Reports" Style="{StaticResource SectionTitle}"/>
+
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Fee Collection — May 2026"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Generated on 31 May 2026" FontSize="12" TextColor="{StaticResource TextTertiary}"/>
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource BadgeSuccess}" VerticalOptions="Center">
+                                <Label Text="PDF" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Student Admission List — 2025-26"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Generated on 28 May 2026" FontSize="12" TextColor="{StaticResource TextTertiary}"/>
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource BadgePrimary}" VerticalOptions="Center">
+                                <Label Text="Excel" Style="{StaticResource BadgeTextPrimary}"/>
+                            </Border>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Hostel Occupancy — May 2026"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Generated on 25 May 2026" FontSize="12" TextColor="{StaticResource TextTertiary}"/>
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource BadgeSuccess}" VerticalOptions="Center">
+                                <Label Text="PDF" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

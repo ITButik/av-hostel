@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Users.UsersPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="User Management"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Search -->
+        <Border Grid.Row="0"
+                Margin="16,14"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 10"
+                Padding="12,0">
+            <SearchBar Placeholder="Search users..." BackgroundColor="Transparent" HeightRequest="44"/>
+        </Border>
+
+        <!-- User List -->
+        <ScrollView Grid.Row="1" Padding="16,0">
+            <VerticalStackLayout Spacing="10">
+
+                <!-- Admin User -->
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource PrimaryContainer}">
+                            <Label Text="RS" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Primary}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Rajesh Sharma"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="admin@avschool.edu"
+                                   FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="Last login: Today, 8:30 AM"
+                                   FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgePrimary}" HorizontalOptions="End">
+                                <Label Text="Admin" Style="{StaticResource BadgeTextPrimary}"/>
+                            </Border>
+                            <Border Style="{StaticResource BadgeSuccess}" HorizontalOptions="End">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Accountant User -->
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource SuccessLight}">
+                            <Label Text="MP" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Success}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Meena Pandey"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="accounts@avschool.edu"
+                                   FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="Last login: Yesterday, 5:00 PM"
+                                   FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeInfo}" HorizontalOptions="End">
+                                <Label Text="Accountant" Style="{StaticResource BadgeTextInfo}"/>
+                            </Border>
+                            <Border Style="{StaticResource BadgeSuccess}" HorizontalOptions="End">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Hostel Warden -->
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource InfoLight}">
+                            <Label Text="SK" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Info}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Sunil Kumar"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="warden@avschool.edu"
+                                   FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="Last login: 28 May 2026"
+                                   FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeWarning}" HorizontalOptions="End">
+                                <Label Text="Warden" Style="{StaticResource BadgeTextWarning}"/>
+                            </Border>
+                            <Border Style="{StaticResource BadgeSuccess}" HorizontalOptions="End">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Inactive User -->
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource Gray100}">
+                            <Label Text="DG" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Gray500}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Deepak Gupta"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="clerk@avschool.edu"
+                                   FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="Last login: 10 Apr 2026"
+                                   FontSize="11" TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeInfo}" HorizontalOptions="End">
+                                <Label Text="Clerk" Style="{StaticResource BadgeTextInfo}"/>
+                            </Border>
+                            <Border Style="{StaticResource BadgeDanger}" HorizontalOptions="End">
+                                <Label Text="Inactive" Style="{StaticResource BadgeTextDanger}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <BoxView HeightRequest="72" BackgroundColor="Transparent"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- FAB -->
+        <Button Grid.Row="1"
+                Text="+"
+                Style="{StaticResource FAB}"/>
+
+    </Grid>
+
+</ContentPage>

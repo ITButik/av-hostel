@@ -1,0 +1,95 @@
+is_global = true
+build_property.EnableAotAnalyzer = 
+build_property.EnableSingleFileAnalyzer = true
+build_property.EnableTrimAnalyzer = false
+build_property.IncludeAllContentForSelfExtract = 
+build_property.TargetFramework = net8.0-android
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = false
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = av_hostel
+build_property.ProjectDir = C:\Users\sushant\source\repos\av-hostel\av-hostel\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/App.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.App.xaml
+build_metadata.AdditionalFiles.TargetPath = App.xaml
+build_metadata.AdditionalFiles.RelativePath = App.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/AppShell.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.AppShell.xaml
+build_metadata.AdditionalFiles.TargetPath = AppShell.xaml
+build_metadata.AdditionalFiles.RelativePath = AppShell.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Resources/Styles/AppStyles.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Resources.Styles.AppStyles.xaml
+build_metadata.AdditionalFiles.TargetPath = Resources\Styles\AppStyles.xaml
+build_metadata.AdditionalFiles.RelativePath = Resources\Styles\AppStyles.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Resources/Styles/Colors.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Resources.Styles.Colors.xaml
+build_metadata.AdditionalFiles.TargetPath = Resources\Styles\Colors.xaml
+build_metadata.AdditionalFiles.RelativePath = Resources\Styles\Colors.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Resources/Styles/Styles.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Resources.Styles.Styles.xaml
+build_metadata.AdditionalFiles.TargetPath = Resources\Styles\Styles.xaml
+build_metadata.AdditionalFiles.RelativePath = Resources\Styles\Styles.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Backup/BackupPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Backup.BackupPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Backup\BackupPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Backup\BackupPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Dashboard/DashboardPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Dashboard.DashboardPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Dashboard\DashboardPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Dashboard\DashboardPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Fees/FeesPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Fees.FeesPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Fees\FeesPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Fees\FeesPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Hostel/HostelPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Hostel.HostelPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Hostel\HostelPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Hostel\HostelPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Reports/ReportsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Reports.ReportsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Reports\ReportsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Reports\ReportsPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/School/SchoolConfigPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.School.SchoolConfigPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\School\SchoolConfigPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\School\SchoolConfigPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Students/StudentsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Students.StudentsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Students\StudentsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Students\StudentsPage.xaml
+
+[C:/Users/sushant/source/repos/av-hostel/av-hostel/Views/Users/UsersPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = av_hostel.Views.Users.UsersPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Views\Users\UsersPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Views\Users\UsersPage.xaml

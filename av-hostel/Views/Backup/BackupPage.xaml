@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Backup.BackupPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Backup &amp; Restore"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="24">
+
+            <!-- Last Backup Status -->
+            <Border Style="{StaticResource CardBorder}" Padding="20">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0"
+                               Text="Backup Status"
+                               Style="{StaticResource SectionTitle}"/>
+                        <Border Grid.Column="1" Style="{StaticResource BadgeSuccess}" VerticalOptions="Center">
+                            <Label Text="Up to date" Style="{StaticResource BadgeTextSuccess}"/>
+                        </Border>
+                    </Grid>
+
+                    <BoxView Style="{StaticResource Divider}"/>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="10">
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                            <Label Text="Last Backup" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="31 May 2026, 6:00 AM"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                            <Label Text="Backup Size" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="4.2 MB"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
+                            <Label Text="Backup Location" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="Local Storage"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
+                            <Label Text="Records" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="245 students, 1,240 fees"
+                                   FontSize="14" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Backup Actions -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Backup" Style="{StaticResource SettingsGroupTitle}"/>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,16">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="Backup Now" Style="{StaticResource SettingsItemLabel}" FontAttributes="Bold"/>
+                                <Label Text="Create a full backup of all data" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Backup"
+                                    VerticalOptions="Center"
+                                    HeightRequest="38"
+                                    WidthRequest="90"
+                                    FontSize="13"
+                                    CornerRadius="8"
+                                    Padding="0"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Auto Backup" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="Daily at 6:00 AM" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1" IsToggled="True" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Backup Schedule" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="Daily" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Keep Backups For" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="30 days" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Restore Actions -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Restore" Style="{StaticResource SettingsGroupTitle}"/>
+                <Border Style="{StaticResource CardBorder}" Padding="0">
+                    <VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,16">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="Restore from Backup" Style="{StaticResource SettingsItemLabel}" FontAttributes="Bold"/>
+                                <Label Text="Select a backup file to restore data" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Restore"
+                                    Style="{StaticResource OutlineButton}"
+                                    VerticalOptions="Center"
+                                    HeightRequest="38"
+                                    WidthRequest="90"
+                                    FontSize="13"
+                                    Padding="0"/>
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Browse Backup Files" Style="{StaticResource SettingsItemLabel}"/>
+                                <Label Text="View all available backup files" Style="{StaticResource SettingsItemSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Danger Zone -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Danger Zone" Style="{StaticResource SettingsGroupTitle}" TextColor="{StaticResource Danger}"/>
+                <Border BackgroundColor="{StaticResource DangerLight}"
+                        Stroke="{StaticResource Danger}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Reset All Data"
+                               FontSize="15" FontAttributes="Bold"
+                               TextColor="{StaticResource Danger}"/>
+                        <Label Text="This will permanently delete all students, fees, and hostel records. This action cannot be undone."
+                               FontSize="12"
+                               TextColor="{StaticResource DangerDark}"/>
+                        <Button Text="Reset All Data"
+                                Style="{StaticResource DangerButton}"
+                                HorizontalOptions="Start"/>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="Transparent"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

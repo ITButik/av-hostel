@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.Students.StudentsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Students"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Search Bar -->
+        <Grid Grid.Row="0" Padding="16,12,16,0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Border Grid.Column="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                    Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="12,0">
+                <SearchBar
+                    Placeholder="Search students..."
+                    BackgroundColor="Transparent"
+                    HeightRequest="44"/>
+            </Border>
+            <Button Grid.Column="1"
+                    Text="Filter"
+                    Style="{StaticResource OutlineButton}"
+                    HeightRequest="44"
+                    WidthRequest="72"/>
+        </Grid>
+
+        <!-- Filter Chips -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" Padding="16,12" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8">
+                <Border Style="{StaticResource ChipSelected}">
+                    <Label Text="All" Style="{StaticResource ChipTextSelected}"/>
+                </Border>
+                <Border Style="{StaticResource ChipUnselected}">
+                    <Label Text="Active" Style="{StaticResource ChipTextUnselected}"/>
+                </Border>
+                <Border Style="{StaticResource ChipUnselected}">
+                    <Label Text="Inactive" Style="{StaticResource ChipTextUnselected}"/>
+                </Border>
+                <Border Style="{StaticResource ChipUnselected}">
+                    <Label Text="Hostel" Style="{StaticResource ChipTextUnselected}"/>
+                </Border>
+                <Border Style="{StaticResource ChipUnselected}">
+                    <Label Text="Day Scholar" Style="{StaticResource ChipTextUnselected}"/>
+                </Border>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Student List -->
+        <ScrollView Grid.Row="2" Padding="16,0,16,0">
+            <VerticalStackLayout Spacing="10">
+
+                <!-- Student Card -->
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource PrimaryContainer}">
+                            <Label Text="RK" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Primary}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Rahul Kumar"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Class X-A  •  Roll No. 12"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="STU-2024-001"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeSuccess}">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                            <Border Style="{StaticResource BadgeInfo}">
+                                <Label Text="Hostel" Style="{StaticResource BadgeTextInfo}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource SuccessLight}">
+                            <Label Text="PS" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Success}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Priya Singh"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Class XI-B  •  Roll No. 7"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="STU-2024-002"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeSuccess}">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource WarningLight}">
+                            <Label Text="AV" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Warning}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Amit Verma"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Class XII-A  •  Roll No. 3"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="STU-2024-003"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeSuccess}">
+                                <Label Text="Active" Style="{StaticResource BadgeTextSuccess}"/>
+                            </Border>
+                            <Border Style="{StaticResource BadgeInfo}">
+                                <Label Text="Hostel" Style="{StaticResource BadgeTextInfo}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Padding="14">
+                    <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+                        <Border Grid.Column="0" Style="{StaticResource AvatarBorderLg}"
+                                BackgroundColor="{StaticResource DangerLight}">
+                            <Label Text="NK" Style="{StaticResource AvatarInitial}"
+                                   TextColor="{StaticResource Danger}" FontSize="14"/>
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="Neha Kumari"
+                                   FontSize="15" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label Text="Class IX-C  •  Roll No. 19"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="STU-2024-004"
+                                   FontSize="11"
+                                   TextColor="{StaticResource TextTertiary}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="4">
+                            <Border Style="{StaticResource BadgeWarning}">
+                                <Label Text="Inactive" Style="{StaticResource BadgeTextWarning}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- Bottom padding for FAB -->
+                <BoxView HeightRequest="72" BackgroundColor="Transparent"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- FAB -->
+        <Button Grid.Row="2"
+                Text="+"
+                Style="{StaticResource FAB}"/>
+
+    </Grid>
+
+</ContentPage>
