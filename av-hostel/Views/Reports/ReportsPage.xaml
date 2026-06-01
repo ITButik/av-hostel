@@ -236,7 +236,150 @@
                         </Border>
                     </VerticalStackLayout>
 
-                    <!-- Month -->
+                    <!-- Date Range filter (Fee Collection only) -->
+                    <VerticalStackLayout Spacing="10" IsVisible="{Binding ShowDateRangeFilter}">
+
+                        <Label Text="Invoice Date" Style="{StaticResource FieldLabel}"/>
+
+                        <!-- Quick-select buttons + Custom (wrapping) -->
+                        <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignContent="Start">
+
+                                <Button Text="Today"
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.SelectDateRangeCommand}"
+                                        CommandParameter="Today"
+                                        CornerRadius="20" BorderWidth="1.5"
+                                        FontSize="13" Padding="14,0" HeightRequest="38"
+                                        Margin="0,0,8,8">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeToday}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeToday}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Border}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <Button Text="Yesterday"
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.SelectDateRangeCommand}"
+                                        CommandParameter="Yesterday"
+                                        CornerRadius="20" BorderWidth="1.5"
+                                        FontSize="13" Padding="14,0" HeightRequest="38"
+                                        Margin="0,0,8,8">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeYesterday}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeYesterday}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Border}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <Button Text="This Week"
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.SelectDateRangeCommand}"
+                                        CommandParameter="This Week"
+                                        CornerRadius="20" BorderWidth="1.5"
+                                        FontSize="13" Padding="14,0" HeightRequest="38"
+                                        Margin="0,0,8,8">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeThisWeek}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeThisWeek}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Border}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <Button Text="This Month"
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.SelectDateRangeCommand}"
+                                        CommandParameter="This Month"
+                                        CornerRadius="20" BorderWidth="1.5"
+                                        FontSize="13" Padding="14,0" HeightRequest="38"
+                                        Margin="0,0,8,8">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeThisMonth}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeThisMonth}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Border}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <Button Text="Custom"
+                                        Command="{Binding Source={x:Reference ThisPage}, Path=BindingContext.SelectDateRangeCommand}"
+                                        CommandParameter="Custom"
+                                        CornerRadius="20" BorderWidth="1.5"
+                                        FontSize="13" Padding="14,0" HeightRequest="38"
+                                        Margin="0,0,8,8">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeCustom}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsRangeCustom}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondary}"/>
+                                            <Setter Property="BorderColor" Value="{StaticResource Border}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                        </FlexLayout>
+
+                        <!-- Quick-select: read-only date label -->
+                        <Border BackgroundColor="{StaticResource SurfaceVariant}"
+                                Stroke="Transparent"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="14,10"
+                                IsVisible="{Binding ShowDateLabel}">
+                            <Label Text="{Binding DateRangeLabel}"
+                                   FontSize="13" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   HorizontalOptions="Center"/>
+                        </Border>
+
+                        <!-- Custom: date pickers -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12"
+                              IsVisible="{Binding ShowDatePickers}">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="From" Style="{StaticResource FieldLabel}"/>
+                                <Border Style="{StaticResource InputBorder}" Padding="14,10">
+                                    <DatePicker Date="{Binding FromDate, Mode=TwoWay}"
+                                                Format="dd MMM yyyy"/>
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="To" Style="{StaticResource FieldLabel}"/>
+                                <Border Style="{StaticResource InputBorder}" Padding="14,10">
+                                    <DatePicker Date="{Binding ToDate, Mode=TwoWay}"
+                                                Format="dd MMM yyyy"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                    </VerticalStackLayout>
+
+                    <!-- Month picker (Pending Fees only) -->
                     <VerticalStackLayout Spacing="4" IsVisible="{Binding ShowMonthFilter}">
                         <Label Text="Month" Style="{StaticResource FieldLabel}"/>
                         <Border Style="{StaticResource InputBorder}">

@@ -112,15 +112,124 @@ public class ReportsPageViewModel : ObservableObject
             NotifyResultVisibility();
         });
 
+        SelectDateRangeCommand = new Command<string>(r =>
+        {
+            _isChipSyncingDates = true;
+            SelectedDateRange = r;
+            if (r != "Custom")          // Quick-select: sync the date pickers
+            {
+                var (from, to) = ChipDateRange(r);
+                FromDate = from;
+                ToDate   = to;
+            }
+            // "Custom": keep whatever dates the pickers already show
+            _isChipSyncingDates = false;
+        });
+
         GenerateCommand = new Command(async () => await GenerateAsync(), () => !IsRunning);
         ShareCommand    = new Command(async () => await ShareAsync(),    () => HasResults && !IsRunning);
     }
 
     // ── Commands ──────────────────────────────────────────────────────────────
 
-    public ICommand SelectReportCommand { get; }
-    public ICommand GenerateCommand     { get; }
-    public ICommand ShareCommand        { get; }
+    public ICommand SelectReportCommand   { get; }
+    public ICommand SelectDateRangeCommand { get; }
+    public ICommand GenerateCommand       { get; }
+    public ICommand ShareCommand          { get; }
+
+    // ── Date-range filter (Fee Collection) ────────────────────────────────────
+
+    private bool     _isChipSyncingDates;
+    private string   _selectedDateRange = "This Month";
+    private DateTime _fromDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateTime _toDate   = DateTime.Today;
+
+    public string SelectedDateRange
+    {
+        get => _selectedDateRange;
+        set
+        {
+            SetProperty(ref _selectedDateRange, value);
+            NotifyRangeProps();
+        }
+    }
+
+    private void NotifyRangeProps()
+    {
+        OnPropertyChanged(nameof(IsRangeToday));
+        OnPropertyChanged(nameof(IsRangeYesterday));
+        OnPropertyChanged(nameof(IsRangeThisWeek));
+        OnPropertyChanged(nameof(IsRangeThisMonth));
+        OnPropertyChanged(nameof(IsRangeCustom));
+        OnPropertyChanged(nameof(ShowDatePickers));
+        OnPropertyChanged(nameof(ShowDateLabel));
+        OnPropertyChanged(nameof(DateRangeLabel));
+    }
+
+    public DateTime FromDate
+    {
+        get => _fromDate;
+        set
+        {
+            SetProperty(ref _fromDate, value);
+            OnPropertyChanged(nameof(DateRangeLabel));
+            if (!_isChipSyncingDates)
+            {
+                _selectedDateRange = "Custom";
+                NotifyRangeProps();
+            }
+        }
+    }
+
+    public DateTime ToDate
+    {
+        get => _toDate;
+        set
+        {
+            SetProperty(ref _toDate, value);
+            OnPropertyChanged(nameof(DateRangeLabel));
+            if (!_isChipSyncingDates)
+            {
+                _selectedDateRange = "Custom";
+                NotifyRangeProps();
+            }
+        }
+    }
+
+    public bool IsRangeToday     => SelectedDateRange == "Today";
+    public bool IsRangeYesterday => SelectedDateRange == "Yesterday";
+    public bool IsRangeThisWeek  => SelectedDateRange == "This Week";
+    public bool IsRangeThisMonth => SelectedDateRange == "This Month";
+    public bool IsRangeCustom    => SelectedDateRange == "Custom";
+
+    // Show date pickers only when Custom is selected
+    public bool ShowDatePickers => IsRangeCustom;
+
+    // Show read-only label when a quick-select chip is active (not Custom)
+    public bool ShowDateLabel   => !IsRangeCustom;
+
+    public string DateRangeLabel
+    {
+        get
+        {
+            if (IsRangeToday)     return $"Today  ({_fromDate:dd MMM yyyy})";
+            if (IsRangeYesterday) return $"Yesterday  ({_fromDate:dd MMM yyyy})";
+            return $"{_fromDate:dd MMM yyyy}  →  {_toDate:dd MMM yyyy}";
+        }
+    }
+
+    private static (DateTime From, DateTime To) ChipDateRange(string chip)
+    {
+        var today = DateTime.Today;
+        return chip switch
+        {
+            "Today"      => (today, today),
+            "Yesterday"  => (today.AddDays(-1), today.AddDays(-1)),
+            "This Week"  => (today.AddDays(-(int)today.DayOfWeek), today),
+            "This Month" => (new DateTime(today.Year, today.Month, 1), today),
+            _            => (today.AddMonths(-1), today)
+        };
+    }
 
     // ── Report type ───────────────────────────────────────────────────────────
 
@@ -141,6 +250,7 @@ public class ReportsPageViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowClassFilter));
             OnPropertyChanged(nameof(ShowSectionFilter));
             OnPropertyChanged(nameof(ShowMonthFilter));
+            OnPropertyChanged(nameof(ShowDateRangeFilter));
             OnPropertyChanged(nameof(ShowFloorFilter));
             // Reset section options when report type changes
             if (!ShowClassFilter)  { SelectedClassIndex   = 0; }
@@ -155,10 +265,11 @@ public class ReportsPageViewModel : ObservableObject
     public bool IsAllotmentsSelected => SelectedReport == RptAllotments;
 
     public bool IsTypeSelected    => !string.IsNullOrEmpty(SelectedReport);
-    public bool ShowSessionFilter => SelectedReport != RptRooms;
+    public bool ShowSessionFilter => SelectedReport != RptRooms && SelectedReport != RptFeeCollection;
     public bool ShowClassFilter   => SelectedReport is RptStudents or RptPending or RptAllotments;
     public bool ShowSectionFilter => SelectedReport is RptStudents or RptPending;
-    public bool ShowMonthFilter   => SelectedReport == RptFeeCollection;
+    public bool ShowMonthFilter     => SelectedReport == RptPending;
+    public bool ShowDateRangeFilter => SelectedReport == RptFeeCollection;
     public bool ShowFloorFilter   => SelectedReport is RptRooms or RptAllotments;
 
     // ── Filter lists ──────────────────────────────────────────────────────────
@@ -380,14 +491,15 @@ public class ReportsPageViewModel : ObservableObject
 
     private static string FormatMoney(decimal v) => v > 0 ? $"₹{v:N0}" : "₹0";
 
-    private static int MonthsElapsed(AcademicYear session, DateTime? admissionDate = null)
+    private static int MonthsElapsed(AcademicYear session, DateTime? admissionDate = null, DateTime? cutoff = null)
     {
         var sessionStart = session.StartDate;
         var start = admissionDate.HasValue && admissionDate.Value > sessionStart
             ? admissionDate.Value
             : sessionStart;
-        var now = DateTime.Now < session.EndDate ? DateTime.Now : session.EndDate;
-        return Math.Max(1, (now.Year - start.Year) * 12 + (now.Month - start.Month) + 1);
+        var end = cutoff ?? DateTime.Now;
+        end = end < session.EndDate ? end : session.EndDate;
+        return Math.Max(1, (end.Year - start.Year) * 12 + (end.Month - start.Month) + 1);
     }
 
     // ── Generate dispatcher ───────────────────────────────────────────────────
@@ -478,21 +590,21 @@ public class ReportsPageViewModel : ObservableObject
 
     private async Task GenerateFeeCollectionAsync()
     {
-        var session = GetSelectedSession();
-        var (month, year) = GetSelectedMonth();
-
-        var txns = await _db.GetFeeTransactionsAsync(
-            academicYearId: session?.Id,
-            month:          month,
-            year:           year);
-
-        // Only paid transactions
+        // Load all paid transactions (no session restriction for fee collection)
+        var txns = await _db.GetFeeTransactionsAsync();
         txns = txns.Where(t => t.PaidDate.HasValue && t.PaidAmount > 0).ToList();
+
+        // Filter by PaidDate using the active date range
+        txns = txns
+            .Where(t => t.PaidDate!.Value.Date >= FromDate.Date &&
+                        t.PaidDate!.Value.Date <= ToDate.Date)
+            .ToList();
 
         var cats     = (await _db.GetFeeCategoriesAsync(false)).ToDictionary(c => c.Id);
         var students = (await _db.GetStudentsAsync()).ToDictionary(s => s.Id);
-        var grades   = session is not null
-            ? (await _db.GetClassGradesAsync(session.Id)).ToDictionary(g => g.Id, g => g.Name)
+        var year     = await _db.GetCurrentAcademicYearAsync();
+        var grades   = year is not null
+            ? (await _db.GetClassGradesAsync(year.Id)).ToDictionary(g => g.Id, g => g.Name)
             : new Dictionary<int, string>();
 
         FeeCollRows.Clear();
@@ -539,13 +651,20 @@ public class ReportsPageViewModel : ObservableObject
         var gradeNames  = (await _db.GetClassGradesAsync(session.Id)).ToDictionary(g => g.Id, g => g.Name);
         var sectionNames= (await _db.GetAllSectionsForYearAsync(session.Id)).ToDictionary(s => s.Id, s => s.Name);
 
+        // Resolve month cutoff: when a specific month is selected, calculate dues
+        // up to the end of that month; otherwise use today.
+        var (filterMonth, filterYear) = GetSelectedMonth();
+        DateTime? cutoffDate = (filterMonth.HasValue && filterYear.HasValue)
+            ? new DateTime(filterYear.Value, filterMonth.Value,
+                           DateTime.DaysInMonth(filterYear.Value, filterMonth.Value))
+            : null;
+
         PendingRows.Clear();
         int i = 1;
         foreach (var stu in students.OrderBy(s => s.FirstName))
         {
             var stuTxns = transactions.Where(t => t.StudentId == stu.Id).ToList();
-            // Months from the student's admission date (or session start, whichever is later)
-            int months = MonthsElapsed(session, stu.AdmissionDate);
+            int months = MonthsElapsed(session, stu.AdmissionDate, cutoffDate);
             decimal tuitionPending = 0, hostelPending = 0, miscPending = 0;
 
             foreach (var cat in categories.Values.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder))
@@ -767,7 +886,7 @@ public class ReportsPageViewModel : ObservableObject
             case RptFeeCollection:
                 Header("FEE COLLECTION REPORT",
                     $"Session: {SessionOptions.ElementAtOrDefault(SelectedSessionIndex) ?? "All"}  |  " +
-                    $"Month: {MonthOptions.ElementAtOrDefault(SelectedMonthIndex) ?? "All"}");
+                    $"Period: {SelectedDateRange}");
                 foreach (var r in FeeCollRows)
                 {
                     sb.AppendLine($"{r.No}. {r.ReceiptNo}  {r.Date}");

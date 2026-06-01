@@ -501,6 +501,72 @@ public class DatabaseService
     public Task<int> DeleteHostelAllotmentAsync(HostelAllotment allotment) =>
         Db.DeleteAsync(allotment);
 
+    // ── Pending stats (per-student fee rate calculation) ──────────────────────
+    // Correctly counts pending even for students who have never paid anything.
+
+    public async Task<(decimal TotalPending, int DefaulterCount)> GetPendingStatsAsync(int yearId)
+    {
+        var year = await Db.Table<AcademicYear>().Where(y => y.Id == yearId).FirstOrDefaultAsync();
+        if (year == null) return (0, 0);
+
+        var students   = await Db.Table<Student>().Where(s => s.AcademicYearId == yearId && s.IsActive).ToListAsync();
+        var categories = await Db.Table<FeeCategory>().Where(c => c.IsActive).ToListAsync();
+        var structures = await Db.Table<FeeStructure>().Where(s => s.AcademicYearId == yearId && s.IsActive).ToListAsync();
+        var txnMap     = (await Db.Table<FeeTransaction>().Where(t => t.AcademicYearId == yearId).ToListAsync())
+                            .GroupBy(t => t.StudentId)
+                            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var now = DateTime.Now < year.EndDate ? DateTime.Now : year.EndDate;
+
+        decimal totalPending  = 0;
+        int     defaulterCount = 0;
+
+        foreach (var stu in students)
+        {
+            txnMap.TryGetValue(stu.Id, out var stuTxns);
+            stuTxns ??= new List<FeeTransaction>();
+
+            var effStart = stu.AdmissionDate > year.StartDate ? stu.AdmissionDate : year.StartDate;
+            int months = Math.Max(1, Math.Min(
+                (now.Year  - effStart.Year)  * 12 +
+                (now.Month - effStart.Month) + 1, 12));
+
+            decimal stuPending = 0;
+            foreach (var cat in categories)
+            {
+                if (cat.IsHostelFee && !stu.IsHostelResident) continue;
+
+                decimal due;
+                if (cat.IsMonthly)
+                {
+                    var rate = cat.IsHostelFee ? stu.MonthlyHostelFee : stu.MonthlyTuitionFee;
+                    if (rate <= 0) continue;
+                    due = rate * months;
+                }
+                else
+                {
+                    var str = structures.FirstOrDefault(s =>
+                        s.FeeCategoryId == cat.Id &&
+                        (s.ClassGradeId == stu.ClassGradeId || s.ClassGradeId == null));
+                    if (str == null) continue;
+                    due = str.Amount;
+                }
+
+                decimal paid    = stuTxns.Where(t => t.FeeCategoryId == cat.Id).Sum(t => t.PaidAmount);
+                decimal pending = Math.Max(0, due - paid);
+                stuPending += pending;
+            }
+
+            if (stuPending > 0)
+            {
+                totalPending += stuPending;
+                defaulterCount++;
+            }
+        }
+
+        return (totalPending, defaulterCount);
+    }
+
     // ── Reports helpers ───────────────────────────────────────────────────────
 
     public async Task<List<Section>> GetAllSectionsForYearAsync(int yearId)

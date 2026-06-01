@@ -75,6 +75,9 @@ public class DashboardViewModel : ObservableObject
     private string _occupancyPercent = "0%";
     public string OccupancyPercent { get => _occupancyPercent; set => SetProperty(ref _occupancyPercent, value); }
 
+    // "15/45" format for the dashboard tile
+    public string OccupiedBedsDisplay => $"{_occupiedBeds}/{_totalBeds}";
+
     // ── Fee stats ─────────────────────────────────────────────────────────────
 
     private bool _isFeeMasked;
@@ -168,10 +171,8 @@ public class DashboardViewModel : ObservableObject
             var t7  = _db.GetOccupiedBedsTotalAsync();
             var t8  = _db.GetTodayCollectionAsync(year.Id);
             var t9  = _db.GetMonthCollectionAsync(year.Id);
-            var t10 = _db.GetTotalPendingFeeAsync(year.Id);
-            var t11 = _db.GetDefaulterCountAsync(year.Id);
 
-            await Task.WhenAll(t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11);
+            await Task.WhenAll(t1, t2, t3, t4, t5, t6, t7, t8, t9);
 
             TotalStudents = t1.Result;
             Hostellers    = t2.Result;
@@ -179,17 +180,18 @@ public class DashboardViewModel : ObservableObject
             NewThisMonth  = t4.Result;
 
             TotalRooms    = t5.Result;
-            TotalBeds     = t6.Result;
-            OccupiedBeds  = t7.Result;
-            VacantBeds    = Math.Max(0, TotalBeds - OccupiedBeds);
-            OccupancyPercent = TotalBeds > 0
-                ? $"{OccupiedBeds * 100 / TotalBeds}%"
-                : "0%";
+            TotalBeds    = t6.Result;
+            OccupiedBeds = t7.Result;
+            VacantBeds   = Math.Max(0, TotalBeds - OccupiedBeds);
+            OccupancyPercent = TotalBeds > 0 ? $"{OccupiedBeds * 100 / TotalBeds}%" : "0%";
+            OnPropertyChanged(nameof(OccupiedBedsDisplay));
 
             TodayCollection = FormatAmount(t8.Result);
             MonthCollection = FormatAmount(t9.Result);
-            TotalPending    = FormatAmount(t10.Result);
-            DefaulterCount  = t11.Result;
+
+            var (pending, defaulters) = await _db.GetPendingStatsAsync(year.Id);
+            TotalPending   = FormatAmount(pending);
+            DefaulterCount = defaulters;
         }
         finally
         {

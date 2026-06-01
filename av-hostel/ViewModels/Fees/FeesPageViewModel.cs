@@ -95,16 +95,16 @@ public class FeesPageViewModel : ObservableObject
             var year = await _db.GetCurrentAcademicYearAsync();
             if (year == null) return;
 
-            var todayTask   = _db.GetTodayCollectionAsync(year.Id);
-            var monthTask   = _db.GetMonthCollectionAsync(year.Id);
-            var pendingTask = _db.GetTotalPendingFeeAsync(year.Id);
-            var defTask     = _db.GetDefaulterCountAsync(year.Id);
-            await Task.WhenAll(todayTask, monthTask, pendingTask, defTask);
+            var todayTask = _db.GetTodayCollectionAsync(year.Id);
+            var monthTask = _db.GetMonthCollectionAsync(year.Id);
+            await Task.WhenAll(todayTask, monthTask);
 
             TodayCollection = FormatAmount(todayTask.Result);
             MonthCollection = FormatAmount(monthTask.Result);
-            TotalPending    = FormatAmount(pendingTask.Result);
-            DefaulterCount  = defTask.Result.ToString();
+
+            var (pending, defaulters) = await _db.GetPendingStatsAsync(year.Id);
+            TotalPending   = FormatAmount(pending);
+            DefaulterCount = defaulters.ToString();
 
             var categories = (await _db.GetFeeCategoriesAsync(activeOnly: false)).ToDictionary(c => c.Id);
             var txns       = await _db.GetFeeTransactionsAsync(academicYearId: year.Id);

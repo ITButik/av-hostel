@@ -123,9 +123,9 @@
                 <!-- ── Students ──────────────────────────────────────────── -->
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Students" Style="{StaticResource SectionTitle}"/>
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
 
-                        <Border Grid.Row="0" Grid.Column="0"
+                        <Border Grid.Column="0"
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource PrimaryContainer}">
                             <VerticalStackLayout Spacing="4">
@@ -136,29 +136,7 @@
                             </VerticalStackLayout>
                         </Border>
 
-                        <Border Grid.Row="0" Grid.Column="1"
-                                Style="{StaticResource StatCardBorder}"
-                                BackgroundColor="{StaticResource InfoLight}">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding Hostellers}"
-                                       Style="{StaticResource StatValue}"
-                                       TextColor="{StaticResource Info}"/>
-                                <Label Text="Hostellers" Style="{StaticResource StatLabel}"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border Grid.Row="1" Grid.Column="0"
-                                Style="{StaticResource StatCardBorder}"
-                                BackgroundColor="{StaticResource SuccessLight}">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding DayScholars}"
-                                       Style="{StaticResource StatValue}"
-                                       TextColor="{StaticResource Success}"/>
-                                <Label Text="Day Scholars" Style="{StaticResource StatLabel}"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border Grid.Row="1" Grid.Column="1"
+                        <Border Grid.Column="1"
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource WarningLight}">
                             <VerticalStackLayout Spacing="4">
@@ -175,9 +153,9 @@
                 <!-- ── Hostel ────────────────────────────────────────────── -->
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Hostel" Style="{StaticResource SectionTitle}"/>
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
 
-                        <Border Grid.Row="0" Grid.Column="0"
+                        <Border Grid.Column="0"
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource InfoLight}">
                             <VerticalStackLayout Spacing="4">
@@ -188,36 +166,14 @@
                             </VerticalStackLayout>
                         </Border>
 
-                        <Border Grid.Row="0" Grid.Column="1"
+                        <Border Grid.Column="1"
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource WarningLight}">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding OccupiedBeds}"
+                                <Label Text="{Binding OccupiedBedsDisplay}"
                                        Style="{StaticResource StatValue}"
                                        TextColor="{StaticResource Warning}"/>
                                 <Label Text="Occupied Beds" Style="{StaticResource StatLabel}"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border Grid.Row="1" Grid.Column="0"
-                                Style="{StaticResource StatCardBorder}"
-                                BackgroundColor="{StaticResource SuccessLight}">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding VacantBeds}"
-                                       Style="{StaticResource StatValue}"
-                                       TextColor="{StaticResource Success}"/>
-                                <Label Text="Vacant Beds" Style="{StaticResource StatLabel}"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border Grid.Row="1" Grid.Column="1"
-                                Style="{StaticResource StatCardBorder}"
-                                BackgroundColor="{StaticResource PrimaryContainer}">
-                            <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding OccupancyPercent}"
-                                       Style="{StaticResource StatValue}"
-                                       TextColor="{StaticResource Primary}"/>
-                                <Label Text="Occupancy" Style="{StaticResource StatLabel}"/>
                             </VerticalStackLayout>
                         </Border>
 

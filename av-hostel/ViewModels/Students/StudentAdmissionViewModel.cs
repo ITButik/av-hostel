@@ -333,7 +333,7 @@ public class StudentAdmissionViewModel : ObservableObject
         _selectedGrade = null; OnPropertyChanged(nameof(SelectedGrade));
         _selectedSection = null; OnPropertyChanged(nameof(SelectedSection));
         RollNumber = null; AdmissionDate = DateTime.Now;
-        IsHostelResident = false; SelectedFloor = null; SelectedRoom = null; BedNumber = null;
+        IsHostelResident = true; SelectedFloor = null; SelectedRoom = null; BedNumber = null;
         Notes = null;
         MonthlyTuitionFeeText = "0";
         MonthlyHostelFeeText  = "0";
