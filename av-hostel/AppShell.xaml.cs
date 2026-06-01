@@ -1,3 +1,4 @@
+using av_hostel.Services;
 using av_hostel.Views.Fees;
 using av_hostel.Views.Hostel;
 using av_hostel.Views.Students;
@@ -20,5 +21,19 @@ public partial class AppShell : Shell
 
         Routing.RegisterRoute("roomform",         typeof(RoomFormPage));
         Routing.RegisterRoute("allocationform",   typeof(AllocationFormPage));
+
+        _ = LoadSchoolNameAsync();
+    }
+
+    private async Task LoadSchoolNameAsync()
+    {
+        try
+        {
+            var db     = IPlatformApplication.Current!.Services.GetRequiredService<DatabaseService>();
+            var school = await db.GetSchoolAsync();
+            if (!string.IsNullOrWhiteSpace(school?.Name))
+                FlyoutSchoolName.Text = school.Name;
+        }
+        catch { /* silently keep default text if DB isn't ready yet */ }
     }
 }

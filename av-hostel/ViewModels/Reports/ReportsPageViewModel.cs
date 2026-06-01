@@ -380,10 +380,13 @@ public class ReportsPageViewModel : ObservableObject
 
     private static string FormatMoney(decimal v) => v > 0 ? $"₹{v:N0}" : "₹0";
 
-    private static int MonthsElapsed(AcademicYear session)
+    private static int MonthsElapsed(AcademicYear session, DateTime? admissionDate = null)
     {
-        var start = session.StartDate;
-        var now   = DateTime.Now < session.EndDate ? DateTime.Now : session.EndDate;
+        var sessionStart = session.StartDate;
+        var start = admissionDate.HasValue && admissionDate.Value > sessionStart
+            ? admissionDate.Value
+            : sessionStart;
+        var now = DateTime.Now < session.EndDate ? DateTime.Now : session.EndDate;
         return Math.Max(1, (now.Year - start.Year) * 12 + (now.Month - start.Month) + 1);
     }
 
@@ -536,31 +539,42 @@ public class ReportsPageViewModel : ObservableObject
         var gradeNames  = (await _db.GetClassGradesAsync(session.Id)).ToDictionary(g => g.Id, g => g.Name);
         var sectionNames= (await _db.GetAllSectionsForYearAsync(session.Id)).ToDictionary(s => s.Id, s => s.Name);
 
-        int months = MonthsElapsed(session);
-
         PendingRows.Clear();
         int i = 1;
         foreach (var stu in students.OrderBy(s => s.FirstName))
         {
             var stuTxns = transactions.Where(t => t.StudentId == stu.Id).ToList();
+            // Months from the student's admission date (or session start, whichever is later)
+            int months = MonthsElapsed(session, stu.AdmissionDate);
             decimal tuitionPending = 0, hostelPending = 0, miscPending = 0;
 
-            foreach (var str in structures.Where(s => s.IsActive))
+            foreach (var cat in categories.Values.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder))
             {
-                if (!categories.TryGetValue(str.FeeCategoryId, out var cat)) continue;
-                if (!cat.IsActive) continue;
-                // Hostel fee only for hostellers
                 if (cat.IsHostelFee && !stu.IsHostelResident) continue;
-                // Class-specific structure
-                if (str.ClassGradeId.HasValue && str.ClassGradeId.Value != stu.ClassGradeId) continue;
 
-                decimal totalDue  = cat.IsMonthly ? str.Amount * months : str.Amount;
+                decimal totalDue;
+
+                if (cat.IsMonthly)
+                {
+                    var rate = cat.IsHostelFee ? stu.MonthlyHostelFee : stu.MonthlyTuitionFee;
+                    if (rate <= 0) continue;
+                    totalDue = rate * months;
+                }
+                else
+                {
+                    // One-time fee: use fee structure
+                    var str = structures.Where(s => s.IsActive && s.FeeCategoryId == cat.Id)
+                                        .FirstOrDefault(s => s.ClassGradeId == stu.ClassGradeId || s.ClassGradeId == null);
+                    if (str == null) continue;
+                    totalDue = str.Amount;
+                }
+
                 decimal totalPaid = stuTxns.Where(t => t.FeeCategoryId == cat.Id).Sum(t => t.PaidAmount);
                 decimal pending   = Math.Max(0, totalDue - totalPaid);
 
-                if (cat.IsHostelFee)            hostelPending  += pending;
-                else if (!cat.IsMonthly)        miscPending    += pending;
-                else                            tuitionPending += pending;
+                if (cat.IsHostelFee)     hostelPending  += pending;
+                else if (!cat.IsMonthly) miscPending    += pending;
+                else                     tuitionPending += pending;
             }
 
             var total = tuitionPending + hostelPending + miscPending;

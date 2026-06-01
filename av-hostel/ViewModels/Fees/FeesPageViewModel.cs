@@ -50,30 +50,14 @@ public class FeesPageViewModel : ObservableObject
     public FeesPageViewModel(DatabaseService db)
     {
         _db = db;
-        FeeStructures = new ObservableCollection<FeeStructureDisplayItem>();
         RecentTransactions = new ObservableCollection<FeeTransactionDisplayItem>();
-
-        CollectFeeCommand = new Command(async () =>
-            await Shell.Current.GoToAsync("feecollection"));
-        AddStructureCommand = new Command(async () =>
-            await Shell.Current.GoToAsync("feestructureform"));
-        EditStructureCommand = new Command<FeeStructureDisplayItem>(async item =>
-            await Shell.Current.GoToAsync($"feestructureform?structureId={item.Id}"));
+        CollectFeeCommand  = new Command(async () => await Shell.Current.GoToAsync("feecollection"));
         OpenReceiptCommand = new Command<FeeTransactionDisplayItem>(async item =>
             await Shell.Current.GoToAsync($"feereceipt?transactionId={item.Id}"));
-        TabCommand = new Command<string>(t =>
-        {
-            SelectedTab = t;
-            OnPropertyChanged(nameof(IsStructuresTab));
-            OnPropertyChanged(nameof(IsTransactionsTab));
-        });
     }
 
-    public ICommand CollectFeeCommand { get; }
-    public ICommand AddStructureCommand { get; }
-    public ICommand EditStructureCommand { get; }
+    public ICommand CollectFeeCommand  { get; }
     public ICommand OpenReceiptCommand { get; }
-    public ICommand TabCommand { get; }
 
     // ── Dashboard stats ───────────────────────────────────────────────────────
 
@@ -89,24 +73,13 @@ public class FeesPageViewModel : ObservableObject
     private string _defaulterCount = "0";
     public string DefaulterCount { get => _defaulterCount; set => SetProperty(ref _defaulterCount, value); }
 
-    // ── Tab state ─────────────────────────────────────────────────────────────
+    // ── Transactions list ─────────────────────────────────────────────────────
 
-    private string _selectedTab = "Structures";
-    public string SelectedTab { get => _selectedTab; set => SetProperty(ref _selectedTab, value); }
-    public bool IsStructuresTab => SelectedTab == "Structures";
-    public bool IsTransactionsTab => SelectedTab == "Transactions";
-
-    // ── Lists ─────────────────────────────────────────────────────────────────
-
-    public ObservableCollection<FeeStructureDisplayItem> FeeStructures { get; }
     public ObservableCollection<FeeTransactionDisplayItem> RecentTransactions { get; }
 
     private bool _isBusy;
     public bool IsBusy { get => _isBusy; set { SetProperty(ref _isBusy, value); OnPropertyChanged(nameof(IsNotBusy)); } }
     public bool IsNotBusy => !IsBusy;
-
-    private bool _isStructuresEmpty;
-    public bool IsStructuresEmpty { get => _isStructuresEmpty; set => SetProperty(ref _isStructuresEmpty, value); }
 
     private bool _isTransactionsEmpty;
     public bool IsTransactionsEmpty { get => _isTransactionsEmpty; set => SetProperty(ref _isTransactionsEmpty, value); }
@@ -122,7 +95,6 @@ public class FeesPageViewModel : ObservableObject
             var year = await _db.GetCurrentAcademicYearAsync();
             if (year == null) return;
 
-            // Dashboard stats (parallel)
             var todayTask   = _db.GetTodayCollectionAsync(year.Id);
             var monthTask   = _db.GetMonthCollectionAsync(year.Id);
             var pendingTask = _db.GetTotalPendingFeeAsync(year.Id);
@@ -134,53 +106,46 @@ public class FeesPageViewModel : ObservableObject
             TotalPending    = FormatAmount(pendingTask.Result);
             DefaulterCount  = defTask.Result.ToString();
 
-            // Fee structures
             var categories = (await _db.GetFeeCategoriesAsync(activeOnly: false)).ToDictionary(c => c.Id);
-            var grades = (await _db.GetClassGradesAsync(year.Id)).ToDictionary(g => g.Id);
-            var structures = await _db.GetFeeStructuresAsync(year.Id);
+            var txns       = await _db.GetFeeTransactionsAsync(academicYearId: year.Id);
+            var students   = (await _db.GetStudentsAsync()).ToDictionary(st => st.Id);
 
-            FeeStructures.Clear();
-            foreach (var s in structures)
-            {
-                categories.TryGetValue(s.FeeCategoryId, out var cat);
-                var isLocked = s.IsLocked || await _db.HasPaidTransactionsForCategoryAsync(s.FeeCategoryId, s.AcademicYearId);
-                FeeStructures.Add(new FeeStructureDisplayItem
-                {
-                    Id             = s.Id,
-                    FeeCategoryId  = s.FeeCategoryId,
-                    AcademicYearId = s.AcademicYearId,
-                    CategoryName   = cat?.Name ?? "—",
-                    IsMonthly      = cat?.IsMonthly ?? false,
-                    IsHostelFee    = cat?.IsHostelFee ?? false,
-                    ClassName      = s.ClassGradeId.HasValue && grades.TryGetValue(s.ClassGradeId.Value, out var g)
-                                        ? g.Name : "All Classes",
-                    Amount         = s.Amount,
-                    DueDayOfMonth  = s.DueDayOfMonth,
-                    IsLocked       = isLocked,
-                    IsActive       = s.IsActive
-                });
-            }
-            IsStructuresEmpty = FeeStructures.Count == 0;
+            // Group by receipt number — one row per receipt
+            var groups = txns
+                .GroupBy(t => string.IsNullOrEmpty(t.ReceiptNumber)
+                    ? $"__no_rcpt_{t.Id}"
+                    : t.ReceiptNumber)
+                .OrderByDescending(g => g.Max(t => t.PaidDate ?? t.DueDate))
+                .Take(50);
 
-            // Recent transactions (last 20)
-            var txns = await _db.GetFeeTransactionsAsync(academicYearId: year.Id);
-            var students = (await _db.GetStudentsAsync()).ToDictionary(st => st.Id);
             RecentTransactions.Clear();
-            foreach (var t in txns.Take(20))
+            foreach (var grp in groups)
             {
-                students.TryGetValue(t.StudentId, out var stu);
-                categories.TryGetValue(t.FeeCategoryId, out var tCat);
+                var first = grp.OrderBy(t => t.Id).First();
+                students.TryGetValue(first.StudentId, out var stu);
+
+                var catNames = grp
+                    .Select(t => { categories.TryGetValue(t.FeeCategoryId, out var c); return c?.Name ?? "?"; })
+                    .Distinct()
+                    .ToList();
+                string catDisplay = catNames.Count switch
+                {
+                    1 => catNames[0],
+                    2 => $"{catNames[0]}, {catNames[1]}",
+                    _ => $"{catNames[0]}, {catNames[1]} +{catNames.Count - 2}"
+                };
+
                 RecentTransactions.Add(new FeeTransactionDisplayItem
                 {
-                    Id             = t.Id,
-                    StudentName    = stu != null ? $"{stu.FirstName} {stu.LastName}" : "—",
+                    Id              = first.Id,
+                    StudentName     = stu != null ? $"{stu.FirstName} {stu.LastName}" : "—",
                     AdmissionNumber = stu?.AdmissionNumber ?? "—",
-                    CategoryName   = tCat?.Name ?? "—",
-                    Amount         = t.Amount,
-                    PaidAmount     = t.PaidAmount,
-                    Status         = t.Status,
-                    ReceiptNumber  = t.ReceiptNumber ?? "—",
-                    DateDisplay    = t.PaidDate?.ToString("dd MMM yyyy") ?? t.DueDate.ToString("dd MMM yyyy")
+                    CategoryName    = catDisplay,
+                    Amount          = grp.Sum(t => t.Amount),
+                    PaidAmount      = grp.Sum(t => t.PaidAmount),
+                    Status          = first.Status,
+                    ReceiptNumber   = first.ReceiptNumber ?? "—",
+                    DateDisplay     = (first.PaidDate ?? first.DueDate).ToString("dd MMM yyyy")
                 });
             }
             IsTransactionsEmpty = RecentTransactions.Count == 0;
@@ -189,7 +154,7 @@ public class FeesPageViewModel : ObservableObject
     }
 
     private static string FormatAmount(decimal amount) =>
-        amount >= 100000 ? $"₹{amount / 1000:N1}K"
-        : amount >= 1000  ? $"₹{amount:N0}"
+        amount >= 100000 ? $"₹{amount / 100000:F1}L"
+        : amount >= 1000  ? $"₹{amount / 1000:F1}K"
         : $"₹{amount:N0}";
 }

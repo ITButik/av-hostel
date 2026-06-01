@@ -1,8 +1,16 @@
+using System.Collections.ObjectModel;
+using System.Windows.Input;
 using av_hostel.Models;
 using av_hostel.Services;
-using System.Windows.Input;
 
 namespace av_hostel.ViewModels.Fees;
+
+public class ReceiptLineItem
+{
+    public string CategoryName { get; set; } = "";
+    public string MonthDisplay  { get; set; } = "";
+    public string AmountDisplay { get; set; } = "";
+}
 
 public class FeeReceiptViewModel : ObservableObject
 {
@@ -44,6 +52,16 @@ public class FeeReceiptViewModel : ObservableObject
     private string _academicYear = string.Empty;
     public string AcademicYear { get => _academicYear; set => SetProperty(ref _academicYear, value); }
 
+    // Multi-item receipt support
+    public ObservableCollection<ReceiptLineItem> LineItems { get; } = new();
+
+    private string _totalAmountDisplay = string.Empty;
+    public string TotalAmountDisplay { get => _totalAmountDisplay; set => SetProperty(ref _totalAmountDisplay, value); }
+
+    private bool _isMultiItem;
+    public bool IsMultiItem { get => _isMultiItem; set => SetProperty(ref _isMultiItem, value); }
+
+    // Kept for single-item display / share text
     private string _feeCategoryName = string.Empty;
     public string FeeCategoryName { get => _feeCategoryName; set => SetProperty(ref _feeCategoryName, value); }
 
@@ -98,12 +116,11 @@ public class FeeReceiptViewModel : ObservableObject
             var tx = await _db.GetFeeTransactionAsync(_transactionId);
             if (tx == null) return;
 
-            var school   = await _db.GetSchoolAsync();
-            var student  = await _db.GetStudentAsync(tx.StudentId);
-            var years    = await _db.GetAcademicYearsAsync();
-            var year     = years.FirstOrDefault(y => y.Id == tx.AcademicYearId);
-            var cats     = await _db.GetFeeCategoriesAsync(activeOnly: false);
-            var cat      = cats.FirstOrDefault(c => c.Id == tx.FeeCategoryId);
+            var school    = await _db.GetSchoolAsync();
+            var student   = await _db.GetStudentAsync(tx.StudentId);
+            var years     = await _db.GetAcademicYearsAsync();
+            var year      = years.FirstOrDefault(y => y.Id == tx.AcademicYearId);
+            var cats      = (await _db.GetFeeCategoriesAsync(activeOnly: false)).ToDictionary(c => c.Id);
             var collector = tx.CollectedByUserId.HasValue
                 ? await _db.GetUserAsync(tx.CollectedByUserId.Value)
                 : null;
@@ -115,30 +132,65 @@ public class FeeReceiptViewModel : ObservableObject
                 className = grades.FirstOrDefault(g => g.Id == student.ClassGradeId)?.Name;
             }
 
-            SchoolName       = school?.Name ?? "AV Hostel";
-            SchoolAddress    = new[] { school?.Address, school?.City, school?.State }
-                                 .Where(p => !string.IsNullOrWhiteSpace(p))
-                                 is var parts && parts.Any()
-                                 ? string.Join(", ", parts) : string.Empty;
-            ReceiptNumber    = tx.ReceiptNumber ?? "—";
-            StudentName      = student != null ? $"{student.FirstName} {student.LastName}" : "—";
-            AdmissionNumber  = student?.AdmissionNumber ?? "—";
-            ClassName        = className ?? "—";
-            AcademicYear     = year?.Name ?? "—";
-            FeeCategoryName  = cat?.Name ?? "—";
-            AmountDisplay    = $"₹{tx.Amount:N2}";
-            PaidAmountDisplay = $"₹{tx.PaidAmount:N2}";
-            var bal = tx.Amount - tx.PaidAmount;
-            BalanceDisplay   = $"₹{bal:N2}";
-            HasBalance       = bal > 0;
-            Status           = tx.Status;
-            PaymentMode      = tx.PaymentMode ?? "—";
+            // Load ALL transactions sharing this receipt number (batch collection)
+            var batchTxns = new List<FeeTransaction> { tx };
+            if (!string.IsNullOrEmpty(tx.ReceiptNumber))
+            {
+                var allTxns = await _db.GetFeeTransactionsAsync(studentId: tx.StudentId);
+                batchTxns = allTxns
+                    .Where(t => t.ReceiptNumber == tx.ReceiptNumber)
+                    .OrderBy(t => t.Id)
+                    .ToList();
+            }
+
+            LineItems.Clear();
+            foreach (var t in batchTxns)
+            {
+                cats.TryGetValue(t.FeeCategoryId, out var c);
+                var monthLabel = t.Month > 0
+                    ? new DateTime(t.Year, t.Month, 1).ToString("MMM yyyy")
+                    : "One-time";
+                // If a custom name was stored in Notes use that
+                var catName = !string.IsNullOrWhiteSpace(t.Notes) && c == null
+                    ? t.Notes
+                    : c?.Name ?? "—";
+                LineItems.Add(new ReceiptLineItem
+                {
+                    CategoryName = catName,
+                    MonthDisplay  = monthLabel,
+                    AmountDisplay = $"₹{t.PaidAmount:N0}",
+                });
+            }
+            IsMultiItem = LineItems.Count > 1;
+
+            var totalPaid = batchTxns.Sum(t => t.PaidAmount);
+            cats.TryGetValue(tx.FeeCategoryId, out var firstCat);
+
+            SchoolName           = school?.Name ?? "AV Hostel";
+            SchoolAddress        = new[] { school?.Address, school?.City, school?.State }
+                                     .Where(p => !string.IsNullOrWhiteSpace(p))
+                                     is var parts && parts.Any()
+                                     ? string.Join(", ", parts) : string.Empty;
+            ReceiptNumber        = tx.ReceiptNumber ?? "—";
+            StudentName          = student != null ? $"{student.FirstName} {student.LastName}" : "—";
+            AdmissionNumber      = student?.AdmissionNumber ?? "—";
+            ClassName            = className ?? "—";
+            AcademicYear         = year?.Name ?? "—";
+            FeeCategoryName      = IsMultiItem ? $"{LineItems.Count} fee items" : (firstCat?.Name ?? "—");
+            AmountDisplay        = $"₹{batchTxns.Sum(t => t.Amount):N0}";
+            PaidAmountDisplay    = $"₹{totalPaid:N0}";
+            TotalAmountDisplay   = $"₹{totalPaid:N0}";
+            var bal              = batchTxns.Sum(t => t.Amount - t.PaidAmount);
+            BalanceDisplay       = $"₹{bal:N0}";
+            HasBalance           = bal > 0;
+            Status               = tx.Status;
+            PaymentMode          = tx.PaymentMode ?? "—";
             TransactionReference = tx.TransactionReference ?? string.Empty;
-            HasReference     = !string.IsNullOrEmpty(tx.TransactionReference);
-            PaidDate         = tx.PaidDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "—";
-            CollectedBy      = collector?.Name ?? "Admin";
-            Notes            = tx.Notes ?? string.Empty;
-            HasNotes         = !string.IsNullOrEmpty(tx.Notes);
+            HasReference         = !string.IsNullOrEmpty(tx.TransactionReference);
+            PaidDate             = tx.PaidDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "—";
+            CollectedBy          = collector?.Name ?? "Admin";
+            Notes                = tx.Notes ?? string.Empty;
+            HasNotes             = !string.IsNullOrEmpty(tx.Notes) && !IsMultiItem;
         }
         finally { IsBusy = false; }
     }
@@ -147,6 +199,9 @@ public class FeeReceiptViewModel : ObservableObject
 
     private async Task ShareAsync()
     {
+        var itemLines = string.Join("\n",
+            LineItems.Select(l => $"  {l.CategoryName,-18} {l.MonthDisplay,-10} {l.AmountDisplay}"));
+
         var text = $"""
             RECEIPT — {SchoolName}
             {ReceiptNumber}
@@ -156,10 +211,9 @@ public class FeeReceiptViewModel : ObservableObject
             Class   : {ClassName}
             Session : {AcademicYear}
             ────────────────────────
-            Fee Type: {FeeCategoryName}
-            Total   : {AmountDisplay}
-            Paid    : {PaidAmountDisplay}
-            Balance : {BalanceDisplay}
+            {itemLines}
+            ────────────────────────
+            Total   : {TotalAmountDisplay}
             ────────────────────────
             Mode    : {PaymentMode}
             {(HasReference ? $"Ref     : {TransactionReference}" : "")}

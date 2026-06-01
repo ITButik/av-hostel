@@ -96,6 +96,12 @@ public class Student
 
     public bool IsHostelResident { get; set; }
 
+    /// <summary>Monthly tuition fee for this student (may differ from the standard fee structure).</summary>
+    public decimal MonthlyTuitionFee { get; set; }
+
+    /// <summary>Monthly hostel fee for this student. Only relevant when IsHostelResident = true.</summary>
+    public decimal MonthlyHostelFee { get; set; }
+
     [MaxLength(500)]
     public string? PhotoPath { get; set; }
 

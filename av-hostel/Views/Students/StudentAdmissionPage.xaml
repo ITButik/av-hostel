@@ -464,6 +464,25 @@
 
                     </VerticalStackLayout>
 
+                    <!-- Fee Assignment -->
+                    <Label Text="FEE ASSIGNMENT" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,6"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Monthly Tuition Fee (₹)" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding MonthlyTuitionFeeText, Mode=TwoWay}"
+                                   Keyboard="Numeric" Placeholder="0" ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="5" IsVisible="{Binding ShowHostelFeeField}">
+                        <Label Text="Monthly Hostel Fee (₹)" Style="{StaticResource FieldLabel}"/>
+                        <Border Style="{StaticResource FormFieldBorder}">
+                            <Entry Text="{Binding MonthlyHostelFeeText, Mode=TwoWay}"
+                                   Keyboard="Numeric" Placeholder="0" ReturnType="Done"/>
+                        </Border>
+                    </VerticalStackLayout>
+
                     <!-- Notes -->
                     <Label Text="NOTES" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,6"/>
                     <Border Style="{StaticResource FormFieldBorder}" Padding="14,8">

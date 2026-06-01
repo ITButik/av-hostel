@@ -10,24 +10,56 @@
 
     <Grid RowDefinitions="*,Auto">
 
-        <!-- ── Step 1: Search Student ── -->
-        <Grid Grid.Row="0" IsVisible="{Binding IsStep1}" RowDefinitions="Auto,*">
+        <!-- ══════════════════════════════════════════════════════ -->
+        <!-- Step 1: Student List + Filters                         -->
+        <!-- ══════════════════════════════════════════════════════ -->
+        <Grid Grid.Row="0" IsVisible="{Binding IsStep1}" RowDefinitions="Auto,Auto,Auto,*">
 
-            <VerticalStackLayout Grid.Row="0" Padding="16,12" Spacing="12">
-                <Label Text="Search student by name or admission number"
-                       FontSize="13" TextColor="{StaticResource TextSecondary}"/>
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
-                        Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
-                        StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,0">
-                    <SearchBar Text="{Binding SearchText, Mode=TwoWay}"
-                               Placeholder="Search..."
-                               SearchCommand="{Binding SearchCommand}"
-                               BackgroundColor="Transparent"
-                               HeightRequest="46"/>
+            <!-- Search bar -->
+            <Border Grid.Row="0"
+                    Margin="16,12,16,0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                    Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,0">
+                <SearchBar Text="{Binding SearchText, Mode=TwoWay}"
+                           Placeholder="Name or admission number..."
+                           BackgroundColor="Transparent"
+                           HeightRequest="46"/>
+            </Border>
+
+            <!-- Filters: Class / Floor / Room -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="16,8,16,0">
+                <Border Grid.Column="0" Style="{StaticResource InputBorder}" Padding="8,0">
+                    <Picker ItemsSource="{Binding ClassFilterOptions}"
+                            SelectedIndex="{Binding SelectedClassIdx, Mode=TwoWay}"
+                            FontSize="13"/>
                 </Border>
-            </VerticalStackLayout>
+                <Border Grid.Column="1" Style="{StaticResource InputBorder}" Padding="8,0">
+                    <Picker ItemsSource="{Binding FloorFilterOptions}"
+                            SelectedIndex="{Binding SelectedFloorIdx, Mode=TwoWay}"
+                            FontSize="13"/>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource InputBorder}" Padding="8,0">
+                    <Picker ItemsSource="{Binding RoomFilterOptions}"
+                            SelectedIndex="{Binding SelectedRoomIdx, Mode=TwoWay}"
+                            FontSize="13"/>
+                </Border>
+            </Grid>
 
-            <CollectionView Grid.Row="1" ItemsSource="{Binding SearchResults}" SelectionMode="None">
+            <!-- Count -->
+            <Label Grid.Row="2"
+                   Margin="16,6,16,2"
+                   FontSize="12"
+                   TextColor="{StaticResource TextTertiary}">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="{Binding TotalCount}"/>
+                        <Span Text=" students"/>
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+
+            <CollectionView Grid.Row="3" ItemsSource="{Binding SearchResults}" SelectionMode="None">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:StudentFeeItem">
                         <Border Style="{StaticResource CardBorder}" Margin="16,0,16,10" Padding="14">
@@ -56,13 +88,15 @@
             </CollectionView>
         </Grid>
 
-        <!-- ── Step 2: Pending breakdown + Payment form ── -->
+        <!-- ══════════════════════════════════════════════════════ -->
+        <!-- Step 2: Fee Items + Payment Details                    -->
+        <!-- ══════════════════════════════════════════════════════ -->
         <ScrollView Grid.Row="0" IsVisible="{Binding IsStep2}">
             <VerticalStackLayout Spacing="0">
 
                 <!-- Student header -->
                 <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0" Padding="16,14,16,16">
-                    <Grid ColumnDefinitions="46,*,Auto" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="46,*" ColumnSpacing="12">
                         <Border Grid.Column="0" WidthRequest="46" HeightRequest="46"
                                 StrokeThickness="0" StrokeShape="RoundRectangle 23"
                                 BackgroundColor="{Binding SelectedStudent.AvatarColor}">
@@ -75,90 +109,167 @@
                                    FontSize="16" FontAttributes="Bold" TextColor="White"/>
                             <Label Text="{Binding SelectedStudent.ClassInfo}"
                                    FontSize="12" TextColor="#BFDBFE"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="2">
-                            <Label Text="{Binding TotalPendingDisplay}"
-                                   FontSize="16" FontAttributes="Bold" TextColor="White"
-                                   HorizontalOptions="End"/>
-                            <Label Text="Total Pending" FontSize="10" TextColor="#BFDBFE"
-                                   HorizontalOptions="End"/>
+                            <Label Text="{Binding SelectedStudent.AdmissionNumber}"
+                                   FontSize="11" TextColor="#93C5FD"/>
                         </VerticalStackLayout>
                     </Grid>
                 </Border>
 
                 <VerticalStackLayout Padding="16,14" Spacing="14">
 
-                    <!-- Pending breakdown -->
-                    <Label Text="PENDING BY FEE TYPE" Style="{StaticResource SettingsGroupTitle}"/>
-
-                    <Label Text="No fee structures configured for this student."
-                           IsVisible="{Binding NoPendingItems}"
-                           FontSize="13" TextColor="{StaticResource TextSecondary}"/>
-
-                    <!-- Pending items list -->
-                    <VerticalStackLayout Spacing="8">
-                        <BindableLayout.ItemsSource>
-                            <Binding Path="PendingItems"/>
-                        </BindableLayout.ItemsSource>
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="vm:PendingFeeItem">
-                                <Border StrokeShape="RoundRectangle 10" Padding="14,12">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"/>
-                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"/>
-                                            <Setter Property="StrokeThickness" Value="1"/>
-                                            <Style.Triggers>
-                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryContainer}"/>
-                                                    <Setter Property="Stroke" Value="{StaticResource Primary}"/>
-                                                    <Setter Property="StrokeThickness" Value="2"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer
-                                            Command="{Binding BindingContext.SelectPendingCommand, Source={x:Reference ThisPage}}"
-                                            CommandParameter="{Binding .}"/>
-                                    </Border.GestureRecognizers>
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <VerticalStackLayout Grid.Column="0" Spacing="3">
-                                            <Label Text="{Binding CategoryName}" FontSize="14" FontAttributes="Bold"
+                    <!-- ── Pending info strip ───────────────────────── -->
+                    <Border Style="{StaticResource CardBorder}" Padding="12,10"
+                            IsVisible="{Binding HasPendingInfo}">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="OUTSTANDING BALANCE" FontSize="10" FontAttributes="Bold"
+                                   TextColor="{StaticResource TextTertiary}" Margin="0,0,0,4"/>
+                            <VerticalStackLayout
+                                BindableLayout.ItemsSource="{Binding PendingItems}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PendingFeeItem">
+                                        <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding CategoryName}"
+                                                   FontSize="13"
                                                    TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                                            <HorizontalStackLayout Spacing="12">
-                                                <Label Text="{Binding TotalDueDisplay, StringFormat='Due: {0}'}"
-                                                       FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                                                <Label Text="{Binding TotalPaidDisplay, StringFormat='Paid: {0}'}"
-                                                       FontSize="12" TextColor="{StaticResource Success}"/>
-                                            </HorizontalStackLayout>
+                                            <Label Grid.Column="1"
+                                                   Text="{Binding PendingDisplay}"
+                                                   FontSize="13" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Warning}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- ── Fee Items ────────────────────────────────── -->
+                    <Label Text="FEE ITEMS" Style="{StaticResource SettingsGroupTitle}"/>
+
+                    <!-- Dynamic fee entry rows -->
+                    <VerticalStackLayout Spacing="10"
+                        BindableLayout.ItemsSource="{Binding FeeLineItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:FeeLineItem">
+                                <Border StrokeShape="RoundRectangle 10"
+                                        StrokeThickness="1"
+                                        Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                                        Padding="12,10">
+                                    <VerticalStackLayout Spacing="8">
+
+                                        <!-- Row 1: Fee Type + Remove button -->
+                                        <Grid ColumnDefinitions="*,36" ColumnSpacing="8">
+                                            <Border Grid.Column="0"
+                                                    Style="{StaticResource InputBorder}"
+                                                    Padding="10,0">
+                                                <Picker Title="Select fee type"
+                                                        ItemsSource="{Binding FeeTypeOptions}"
+                                                        SelectedItem="{Binding SelectedFeeType, Mode=TwoWay}"
+                                                        Style="{StaticResource FieldPicker}"/>
+                                            </Border>
+                                            <Border Grid.Column="1"
+                                                    WidthRequest="36" HeightRequest="36"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    BackgroundColor="{StaticResource DangerLight}"
+                                                    Stroke="Transparent">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding BindingContext.RemoveFeeLineCommand, Source={x:Reference ThisPage}}"
+                                                        CommandParameter="{Binding .}"/>
+                                                </Border.GestureRecognizers>
+                                                <Label Text="✕" FontSize="14" FontAttributes="Bold"
+                                                       TextColor="{StaticResource Danger}"
+                                                       HorizontalOptions="Center" VerticalOptions="Center"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Custom fee name (visible when Custom / Other selected) -->
+                                        <Border Style="{StaticResource InputBorder}"
+                                                IsVisible="{Binding IsCustomType}">
+                                            <Entry Text="{Binding CustomFeeName, Mode=TwoWay}"
+                                                   Placeholder="Enter fee description"
+                                                   ReturnType="Next"/>
+                                        </Border>
+
+                                        <!-- Month chips (multiselect) -->
+                                        <VerticalStackLayout Spacing="5">
+                                            <Label Text="Month(s)" Style="{StaticResource FieldLabel}"/>
+                                            <FlexLayout
+                                                BindableLayout.ItemsSource="{Binding MonthChips}"
+                                                Wrap="Wrap" JustifyContent="Start" AlignContent="Start">
+                                                <BindableLayout.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:MonthChipItem">
+                                                        <Button
+                                                            Text="{Binding ShortName}"
+                                                            Command="{Binding ToggleCommand}"
+                                                            FontSize="12"
+                                                            CornerRadius="6"
+                                                            BorderWidth="1"
+                                                            Padding="9,4"
+                                                            Margin="3,2"
+                                                            HeightRequest="32">
+                                                            <Button.Triggers>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                                                    <Setter Property="TextColor" Value="White"/>
+                                                                    <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="False">
+                                                                    <Setter Property="BackgroundColor" Value="{StaticResource Gray100}"/>
+                                                                    <Setter Property="TextColor" Value="{StaticResource Gray600}"/>
+                                                                    <Setter Property="BorderColor" Value="{StaticResource Gray300}"/>
+                                                                </DataTrigger>
+                                                            </Button.Triggers>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </BindableLayout.ItemTemplate>
+                                            </FlexLayout>
                                         </VerticalStackLayout>
-                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" HorizontalOptions="End" Spacing="2">
-                                            <Label Text="{Binding PendingDisplay}"
-                                                   FontSize="16" FontAttributes="Bold"
-                                                   TextColor="{StaticResource Danger}"
-                                                   HorizontalOptions="End"/>
-                                            <Label Text="pending" FontSize="10"
-                                                   TextColor="{StaticResource TextTertiary}"
-                                                   HorizontalOptions="End"/>
+
+                                        <!-- Amount -->
+                                        <VerticalStackLayout Spacing="5">
+                                            <Label Text="Amount (₹)" Style="{StaticResource FieldLabel}"/>
+                                            <Border Style="{StaticResource InputBorder}">
+                                                <Entry Text="{Binding AmountText, Mode=TwoWay}"
+                                                       Keyboard="Numeric"
+                                                       Placeholder="0.00"
+                                                       ReturnType="Done"/>
+                                            </Border>
                                         </VerticalStackLayout>
-                                    </Grid>
+
+                                        <!-- Pending hint for selected type -->
+                                        <Label Text="{Binding PendingHint}"
+                                               FontSize="11"
+                                               TextColor="{StaticResource Warning}"
+                                               IsVisible="{Binding HasPendingHint}"/>
+
+                                    </VerticalStackLayout>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
 
-                    <!-- Payment form -->
-                    <Label Text="PAYMENT DETAILS" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,0"/>
+                    <!-- Add fee row button -->
+                    <Button Text="+ Add Fee"
+                            Style="{StaticResource OutlineButton}"
+                            Command="{Binding AddFeeLineCommand}"
+                            HorizontalOptions="Start"
+                            HeightRequest="38"
+                            Padding="16,0"/>
 
-                    <!-- Amount -->
-                    <VerticalStackLayout Spacing="5">
-                        <Label Text="Amount to Collect (₹)" Style="{StaticResource FieldLabel}"/>
-                        <Border Style="{StaticResource FormFieldBorder}">
-                            <Entry Text="{Binding CollectAmountText, Mode=TwoWay}"
-                                   Placeholder="0.00" Keyboard="Numeric" ReturnType="Next"/>
-                        </Border>
-                    </VerticalStackLayout>
+                    <!-- Total -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                        <Label Grid.Column="0" Text="Total" FontSize="16" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"
+                               VerticalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{Binding TotalAmountDisplay}"
+                               FontSize="20" FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+                    </Grid>
+
+                    <!-- ── Payment Details ──────────────────────────── -->
+                    <Label Text="PAYMENT DETAILS" Style="{StaticResource SettingsGroupTitle}" Margin="4,8,0,0"/>
 
                     <!-- Payment Mode -->
                     <VerticalStackLayout Spacing="5">
@@ -226,19 +337,13 @@
                         Command="{Binding BackCommand}"
                         WidthRequest="80"/>
                 <BoxView Grid.Column="1" BackgroundColor="Transparent"/>
-                <!-- Step 1: Search -->
-                <Button Grid.Column="2"
-                        Text="Search"
-                        Command="{Binding SearchCommand}"
-                        IsVisible="{Binding IsStep1}"
-                        IsEnabled="{Binding IsNotBusy}"
-                        WidthRequest="100" HeightRequest="50"/>
+
                 <!-- Step 2: Collect -->
                 <Grid Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="10"
                       IsVisible="{Binding IsStep2}">
                     <Button Grid.Column="0"
                             Text="Collect &amp; Receipt"
-                            Style="{StaticResource SuccessButton}"
+                            Style="{StaticResource PrimaryButton}"
                             Command="{Binding CollectCommand}"
                             IsEnabled="{Binding IsNotBusy}"
                             HeightRequest="50"/>
@@ -250,7 +355,6 @@
                                        VerticalOptions="Center"/>
                 </Grid>
             </Grid>
-
         </Grid>
 
     </Grid>

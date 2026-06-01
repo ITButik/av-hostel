@@ -24,13 +24,14 @@ public class RoomPickerItem
 
 public class AllocationStudentItem
 {
-    public int Id { get; set; }
-    public string FullName { get; set; } = string.Empty;
+    public int    Id              { get; set; }
+    public string FullName        { get; set; } = string.Empty;
     public string AdmissionNumber { get; set; } = string.Empty;
-    public string ClassInfo { get; set; } = string.Empty;
-    public string Initials { get; set; } = string.Empty;
-    public string AvatarColor { get; set; } = "#2563EB";
-    public int AcademicYearId { get; set; }
+    public string ClassInfo       { get; set; } = string.Empty;
+    public string Initials        { get; set; } = string.Empty;
+    public string AvatarColor     { get; set; } = "#2563EB";
+    public int    AcademicYearId  { get; set; }
+    public int    ClassGradeId    { get; set; }
 }
 
 // ── ViewModel ─────────────────────────────────────────────────────────────────
@@ -39,9 +40,16 @@ public class AllocationFormViewModel : ObservableObject
 {
     private readonly DatabaseService _db;
     private int _presetStudentId;
-    private int _existingAllotmentId;  // > 0 = transfer mode
+    private int _existingAllotmentId;
     private HostelAllotment? _currentAllotment;
     private AcademicYear? _currentYear;
+
+    // ── Step 1 filter backing data ────────────────────────────────────────────
+    private List<AllocationStudentItem> _allStudents     = new();
+    private List<ClassGrade>            _filterGrades    = new();
+    private List<int>                   _filterFloorNums = new();
+    private List<Room>                  _filterRooms     = new();
+    private Dictionary<int, Room>       _studentRoomMap  = new();
 
     private static readonly string[] AvatarColors =
         { "#2563EB", "#16A34A", "#D97706", "#DC2626", "#7C3AED", "#0891B2" };
@@ -49,12 +57,11 @@ public class AllocationFormViewModel : ObservableObject
     public AllocationFormViewModel(DatabaseService db)
     {
         _db = db;
-        SearchResults = new ObservableCollection<AllocationStudentItem>();
+        SearchResults    = new ObservableCollection<AllocationStudentItem>();
         _availableFloors = new List<string>();
-        _floorNumbers = new List<int>();
-        _rooms = new List<RoomPickerItem>();
+        _floorNumbers    = new List<int>();
+        _rooms           = new List<RoomPickerItem>();
 
-        SearchCommand = new Command(async () => await SearchAsync());
         SelectStudentCommand = new Command<AllocationStudentItem>(SelectStudent);
         SaveCommand = new Command(async () => await SaveAsync(), () => !IsBusy);
         BackCommand = new Command(() =>
@@ -76,7 +83,6 @@ public class AllocationFormViewModel : ObservableObject
 
     // ── Commands ──────────────────────────────────────────────────────────────
 
-    public ICommand SearchCommand { get; }
     public ICommand SelectStudentCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand BackCommand { get; }
@@ -104,10 +110,38 @@ public class AllocationFormViewModel : ObservableObject
     private bool _hasCurrentAllotment;
     public bool HasCurrentAllotment { get => _hasCurrentAllotment; set => SetProperty(ref _hasCurrentAllotment, value); }
 
-    // ── Step 1: Student search ─────────────────────────────────────────────────
+    // ── Step 1: Student list + filters ───────────────────────────────────────
 
     private string _searchText = string.Empty;
-    public string SearchText { get => _searchText; set => SetProperty(ref _searchText, value); }
+    public string SearchText
+    { get => _searchText; set { SetProperty(ref _searchText, value); ApplyFilters(); } }
+
+    private List<string> _classFilterOptions = new();
+    public List<string> ClassFilterOptions
+    { get => _classFilterOptions; private set => SetProperty(ref _classFilterOptions, value); }
+
+    private List<string> _floorFilterOptions = new();
+    public List<string> FloorFilterOptions
+    { get => _floorFilterOptions; private set => SetProperty(ref _floorFilterOptions, value); }
+
+    private List<string> _roomFilterOptions = new();
+    public List<string> RoomFilterOptions
+    { get => _roomFilterOptions; private set => SetProperty(ref _roomFilterOptions, value); }
+
+    private int _selectedClassIdx;
+    public int SelectedClassIdx
+    { get => _selectedClassIdx; set { SetProperty(ref _selectedClassIdx, value); ApplyFilters(); } }
+
+    private int _selectedFloorIdx;
+    public int SelectedFloorIdx
+    { get => _selectedFloorIdx; set { SetProperty(ref _selectedFloorIdx, value); ReloadRoomFilter(); ApplyFilters(); } }
+
+    private int _selectedRoomIdx;
+    public int SelectedRoomIdx
+    { get => _selectedRoomIdx; set { SetProperty(ref _selectedRoomIdx, value); ApplyFilters(); } }
+
+    private int _totalCount;
+    public int TotalCount { get => _totalCount; set => SetProperty(ref _totalCount, value); }
 
     public ObservableCollection<AllocationStudentItem> SearchResults { get; }
 
@@ -233,9 +267,100 @@ public class AllocationFormViewModel : ObservableObject
                 }
                 CurrentStep = 2;
             }
-            // else: step 1 (search student)
+            // else: step 1 (load student list)
+            await LoadStudentsAsync();
         }
         finally { IsBusy = false; }
+    }
+
+    // ── Student list + filters ────────────────────────────────────────────────
+
+    private async Task LoadStudentsAsync()
+    {
+        if (_currentYear == null) return;
+
+        var gradesDict  = (await _db.GetClassGradesAsync(_currentYear.Id)).ToDictionary(g => g.Id);
+        var students    = await _db.GetStudentsAsync(isActive: true);
+
+        var allotments  = await _db.GetHostelAllotmentsAsync(activeOnly: true);
+        var allRooms    = (await _db.GetAllRoomsAsync()).ToDictionary(r => r.Id);
+        _studentRoomMap = allotments
+            .Where(a => allRooms.ContainsKey(a.RoomId))
+            .GroupBy(a => a.StudentId)
+            .ToDictionary(g => g.Key, g => allRooms[g.First().RoomId]);
+
+        _allStudents = students
+            .Select(s => BuildStudentItem(s, gradesDict.ToDictionary(kv => kv.Key, kv => kv.Value.Name)))
+            .ToList();
+
+        _filterGrades     = gradesDict.Values.OrderBy(g => g.DisplayOrder).ToList();
+        ClassFilterOptions = _filterGrades.Select(g => g.Name).Prepend("All Classes").ToList();
+
+        _filterFloorNums  = await _db.GetAvailableFloorsAsync();
+        FloorFilterOptions = _filterFloorNums.Select(f => $"Floor {f}").Prepend("All Floors").ToList();
+        RoomFilterOptions  = new List<string> { "All Rooms" };
+
+        // Reset all filters to "All …" (index 0) so Pickers display their default item
+        _selectedClassIdx = 0; OnPropertyChanged(nameof(SelectedClassIdx));
+        _selectedFloorIdx = 0; OnPropertyChanged(nameof(SelectedFloorIdx));
+        _selectedRoomIdx  = 0; OnPropertyChanged(nameof(SelectedRoomIdx));
+
+        ApplyFilters();
+    }
+
+    private async void ReloadRoomFilter()
+    {
+        if (_selectedFloorIdx <= 0 || _selectedFloorIdx > _filterFloorNums.Count)
+        {
+            _filterRooms      = new();
+            RoomFilterOptions = new List<string> { "All Rooms" };
+            _selectedRoomIdx  = 0;
+            OnPropertyChanged(nameof(SelectedRoomIdx));
+            return;
+        }
+        int floor     = _filterFloorNums[_selectedFloorIdx - 1];
+        _filterRooms  = await _db.GetRoomsByFloorAsync(floor);
+        RoomFilterOptions = _filterRooms.Select(r => $"Room {r.RoomNumber}").Prepend("All Rooms").ToList();
+        _selectedRoomIdx  = 0;
+        OnPropertyChanged(nameof(SelectedRoomIdx));
+    }
+
+    private void ApplyFilters()
+    {
+        var filtered = _allStudents.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(_searchText))
+        {
+            var q = _searchText.Trim();
+            filtered = filtered.Where(s =>
+                s.FullName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                s.AdmissionNumber.Contains(q, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (_selectedClassIdx > 0 && _selectedClassIdx <= _filterGrades.Count)
+        {
+            var gradeId = _filterGrades[_selectedClassIdx - 1].Id;
+            filtered    = filtered.Where(s => s.ClassGradeId == gradeId);
+        }
+
+        if (_selectedFloorIdx > 0 && _selectedFloorIdx <= _filterFloorNums.Count)
+        {
+            int floor = _filterFloorNums[_selectedFloorIdx - 1];
+            filtered  = filtered.Where(s =>
+                _studentRoomMap.TryGetValue(s.Id, out var r) && r.Floor == floor);
+        }
+
+        if (_selectedRoomIdx > 0 && _selectedRoomIdx <= _filterRooms.Count)
+        {
+            int roomId = _filterRooms[_selectedRoomIdx - 1].Id;
+            filtered   = filtered.Where(s =>
+                _studentRoomMap.TryGetValue(s.Id, out var r) && r.Id == roomId);
+        }
+
+        var list = filtered.OrderBy(s => s.FullName).ToList();
+        SearchResults.Clear();
+        foreach (var s in list) SearchResults.Add(s);
+        TotalCount = list.Count;
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -264,33 +389,6 @@ public class AllocationFormViewModel : ObservableObject
         SelectedRoom = null;
     }
 
-    // ── Search ────────────────────────────────────────────────────────────────
-
-    private async Task SearchAsync()
-    {
-        if (string.IsNullOrWhiteSpace(SearchText)) return;
-        IsBusy = true;
-        try
-        {
-            var grades = new Dictionary<int, string>();
-            if (_currentYear != null)
-                foreach (var g in await _db.GetClassGradesAsync(_currentYear.Id))
-                    grades[g.Id] = g.Name;
-
-            var q = SearchText.Trim().ToLowerInvariant();
-            var students = await _db.GetStudentsAsync(isActive: true);
-            SearchResults.Clear();
-            foreach (var s in students.Where(s =>
-                s.FirstName.ToLowerInvariant().Contains(q) ||
-                s.LastName.ToLowerInvariant().Contains(q) ||
-                s.AdmissionNumber.ToLowerInvariant().Contains(q)).Take(15))
-            {
-                SearchResults.Add(BuildStudentItem(s, grades));
-            }
-        }
-        finally { IsBusy = false; }
-    }
-
     private void SelectStudent(AllocationStudentItem item)
     {
         SelectedStudent = item;
@@ -311,7 +409,8 @@ public class AllocationFormViewModel : ObservableObject
             ClassInfo       = clsVal ?? "—",
             Initials        = $"{fi}{li}",
             AvatarColor     = AvatarColors[Math.Abs((s.FirstName + s.LastName).GetHashCode()) % AvatarColors.Length],
-            AcademicYearId  = s.AcademicYearId
+            AcademicYearId  = s.AcademicYearId,
+            ClassGradeId    = s.ClassGradeId
         };
     }
 
@@ -372,8 +471,22 @@ public class AllocationFormViewModel : ObservableObject
                 var existingAllot = await _db.GetActiveAllotmentForStudentAsync(SelectedStudent.Id);
                 if (existingAllot != null)
                 {
-                    StatusMessage = "This student already has an active hostel allocation. Use Transfer to change rooms.";
-                    return;
+                    var existingRoom = await _db.GetRoomAsync(existingAllot.RoomId);
+                    var roomDesc     = existingRoom != null
+                        ? $"Room {existingRoom.RoomNumber} (Floor {existingRoom.Floor})"
+                        : "another room";
+
+                    var confirmed = await Shell.Current.DisplayAlert(
+                        "Already Allocated",
+                        $"{SelectedStudent.FullName} is currently in {roomDesc}.\n\nDo you want to transfer them to the selected room?",
+                        "Yes, Transfer", "Cancel");
+
+                    if (!confirmed) return;
+
+                    // Switch to transfer mode so the archive step runs below
+                    IsTransferMode       = true;
+                    _existingAllotmentId = existingAllot.Id;
+                    _currentAllotment    = existingAllot;
                 }
             }
 

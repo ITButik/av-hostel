@@ -9,7 +9,6 @@
     xmlns:hostel="clr-namespace:av_hostel.Views.Hostel"
     xmlns:reports="clr-namespace:av_hostel.Views.Reports"
     xmlns:school="clr-namespace:av_hostel.Views.School"
-    xmlns:users="clr-namespace:av_hostel.Views.Users"
     xmlns:backup="clr-namespace:av_hostel.Views.Backup"
     FlyoutBehavior="Flyout"
     Shell.BackgroundColor="{StaticResource Primary}"
@@ -22,6 +21,7 @@
         <Grid BackgroundColor="{StaticResource Primary}" Padding="20,44,20,20">
             <VerticalStackLayout Spacing="2">
                 <Label
+                    x:Name="FlyoutSchoolName"
                     Text="AV Hostel"
                     FontSize="22"
                     FontAttributes="Bold"
@@ -72,12 +72,6 @@
         <ShellContent
             Route="schoolconfig"
             ContentTemplate="{DataTemplate school:SchoolConfigPage}"/>
-    </FlyoutItem>
-
-    <FlyoutItem Title="User Management">
-        <ShellContent
-            Route="users"
-            ContentTemplate="{DataTemplate users:UsersPage}"/>
     </FlyoutItem>
 
     <FlyoutItem Title="Backup &amp; Restore">

@@ -218,7 +218,7 @@ public class StudentAdmissionViewModel : ObservableObject
     public bool IsHostelResident
     {
         get => _isHostelResident;
-        set { SetProperty(ref _isHostelResident, value); OnPropertyChanged(nameof(ShowHostelFields)); }
+        set { SetProperty(ref _isHostelResident, value); OnPropertyChanged(nameof(ShowHostelFields)); OnPropertyChanged(nameof(ShowHostelFeeField)); }
     }
     public bool ShowHostelFields => IsHostelResident;
 
@@ -250,6 +250,16 @@ public class StudentAdmissionViewModel : ObservableObject
 
     private string? _notes;
     public string? Notes { get => _notes; set => SetProperty(ref _notes, value); }
+
+    private string _monthlyTuitionFeeText = "0";
+    public string MonthlyTuitionFeeText
+    { get => _monthlyTuitionFeeText; set => SetProperty(ref _monthlyTuitionFeeText, value); }
+
+    private string _monthlyHostelFeeText = "0";
+    public string MonthlyHostelFeeText
+    { get => _monthlyHostelFeeText; set => SetProperty(ref _monthlyHostelFeeText, value); }
+
+    public bool ShowHostelFeeField => IsHostelResident;
 
     // ── Async-void reload helpers (reactive to picker selection) ─────────────
 
@@ -325,6 +335,29 @@ public class StudentAdmissionViewModel : ObservableObject
         RollNumber = null; AdmissionDate = DateTime.Now;
         IsHostelResident = false; SelectedFloor = null; SelectedRoom = null; BedNumber = null;
         Notes = null;
+        MonthlyTuitionFeeText = "0";
+        MonthlyHostelFeeText  = "0";
+        _ = PreloadFeeDefaultsAsync();
+    }
+
+    private async Task PreloadFeeDefaultsAsync()
+    {
+        var year = _selectedYear ?? AcademicYears.FirstOrDefault(y => y.IsCurrent);
+        if (year == null) return;
+        var categories  = await _db.GetFeeCategoriesAsync(activeOnly: true);
+        var structures  = await _db.GetFeeStructuresAsync(year.Id);
+        var tuitionCat  = categories.FirstOrDefault(c => !c.IsHostelFee && c.IsMonthly);
+        var hostelCat   = categories.FirstOrDefault(c => c.IsHostelFee  && c.IsMonthly);
+        if (tuitionCat != null)
+        {
+            var str = structures.FirstOrDefault(s => s.FeeCategoryId == tuitionCat.Id);
+            if (str != null) MonthlyTuitionFeeText = str.Amount.ToString("N0").Replace(",", "");
+        }
+        if (hostelCat != null)
+        {
+            var str = structures.FirstOrDefault(s => s.FeeCategoryId == hostelCat.Id);
+            if (str != null) MonthlyHostelFeeText = str.Amount.ToString("N0").Replace(",", "");
+        }
     }
 
     private async Task PopulateAsync(Student s)
@@ -343,7 +376,10 @@ public class StudentAdmissionViewModel : ObservableObject
 
         // Step 3
         RollNumber = s.RollNumber; AdmissionDate = s.AdmissionDate;
-        IsHostelResident = s.IsHostelResident; Notes = s.Notes;
+        IsHostelResident      = s.IsHostelResident;
+        Notes                 = s.Notes;
+        MonthlyTuitionFeeText = s.MonthlyTuitionFee > 0 ? s.MonthlyTuitionFee.ToString("N0").Replace(",", "") : "0";
+        MonthlyHostelFeeText  = s.MonthlyHostelFee  > 0 ? s.MonthlyHostelFee.ToString("N0").Replace(",", "")  : "0";
 
         var year = AcademicYears.FirstOrDefault(y => y.Id == s.AcademicYearId);
         if (year != null)
@@ -456,8 +492,10 @@ public class StudentAdmissionViewModel : ObservableObject
             student.SectionId = SelectedSection?.Id;
             student.RollNumber = RollNumber?.Trim();
             student.AdmissionDate = AdmissionDate;
-            student.IsHostelResident = IsHostelResident;
-            student.Notes = Notes?.Trim();
+            student.IsHostelResident  = IsHostelResident;
+            student.Notes             = Notes?.Trim();
+            student.MonthlyTuitionFee = decimal.TryParse(MonthlyTuitionFeeText, out var tf) ? tf : 0;
+            student.MonthlyHostelFee  = decimal.TryParse(MonthlyHostelFeeText,  out var hf) ? hf : 0;
             student.IsActive = true;
 
             await _db.SaveStudentAsync(student);

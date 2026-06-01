@@ -10,22 +10,53 @@
 
     <Grid RowDefinitions="*,Auto">
 
-        <!-- ── Step 1: Search student ── -->
-        <Grid Grid.Row="0" IsVisible="{Binding IsStep1}" RowDefinitions="Auto,*">
-            <VerticalStackLayout Grid.Row="0" Padding="16,12" Spacing="10">
-                <Label Text="Search student to allot a hostel room"
-                       FontSize="13" TextColor="{StaticResource TextSecondary}"/>
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
-                        Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
-                        StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,0">
-                    <SearchBar Text="{Binding SearchText, Mode=TwoWay}"
-                               Placeholder="Name or admission number..."
-                               SearchCommand="{Binding SearchCommand}"
-                               BackgroundColor="Transparent" HeightRequest="46"/>
-                </Border>
-            </VerticalStackLayout>
+        <!-- ── Step 1: Student List + Filters ── -->
+        <Grid Grid.Row="0" IsVisible="{Binding IsStep1}" RowDefinitions="Auto,Auto,Auto,*">
 
-            <CollectionView Grid.Row="1" ItemsSource="{Binding SearchResults}" SelectionMode="None">
+            <!-- Search bar -->
+            <Border Grid.Row="0"
+                    Margin="16,12,16,0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}"
+                    Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource DarkBorder}}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="12,0">
+                <SearchBar Text="{Binding SearchText, Mode=TwoWay}"
+                           Placeholder="Name or admission number..."
+                           BackgroundColor="Transparent" HeightRequest="46"/>
+            </Border>
+
+            <!-- Filters: Class / Floor / Room -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="16,8,16,0">
+                <Border Grid.Column="0" Style="{StaticResource InputBorder}" Padding="8,0">
+                    <Picker ItemsSource="{Binding ClassFilterOptions}"
+                            SelectedIndex="{Binding SelectedClassIdx, Mode=TwoWay}"
+                            FontSize="13"/>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource InputBorder}" Padding="8,0">
+                    <Picker ItemsSource="{Binding FloorFilterOptions}"
+                            SelectedIndex="{Binding SelectedFloorIdx, Mode=TwoWay}"
+                            FontSize="13"/>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource InputBorder}" Padding="8,0">
+                    <Picker ItemsSource="{Binding RoomFilterOptions}"
+                            SelectedIndex="{Binding SelectedRoomIdx, Mode=TwoWay}"
+                            FontSize="13"/>
+                </Border>
+            </Grid>
+
+            <!-- Count -->
+            <Label Grid.Row="2"
+                   Margin="16,6,16,2"
+                   FontSize="12"
+                   TextColor="{StaticResource TextTertiary}">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="{Binding TotalCount}"/>
+                        <Span Text=" students"/>
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+
+            <CollectionView Grid.Row="3" ItemsSource="{Binding SearchResults}" SelectionMode="None">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="vm:AllocationStudentItem">
                         <Border Style="{StaticResource CardBorder}" Margin="16,0,16,10" Padding="14">
@@ -169,13 +200,6 @@
                         Command="{Binding BackCommand}"
                         WidthRequest="80"/>
                 <BoxView Grid.Column="1" BackgroundColor="Transparent"/>
-
-                <!-- Step 1: Search button -->
-                <Button Grid.Column="2"
-                        Text="Search"
-                        Command="{Binding SearchCommand}"
-                        IsVisible="{Binding IsStep1}"
-                        WidthRequest="100" HeightRequest="50"/>
 
                 <!-- Step 2: Save button -->
                 <Button Grid.Column="2"

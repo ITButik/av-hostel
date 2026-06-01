@@ -18,14 +18,22 @@ public class DashboardViewModel : ObservableObject
         AllotRoomCommand = new Command(async () =>
             await Shell.Current.GoToAsync("allocationform"));
         RefreshCommand = new Command(async () => await LoadAsync());
+        ToggleMaskCommand = new Command(() => IsFeeMasked = !IsFeeMasked);
+
+        // Restore saved preference
+        _isFeeMasked = Preferences.Default.Get("dashboard_fees_masked", false);
     }
 
     public ICommand NewAdmissionCommand { get; }
-    public ICommand CollectFeeCommand { get; }
-    public ICommand AllotRoomCommand { get; }
-    public ICommand RefreshCommand { get; }
+    public ICommand CollectFeeCommand   { get; }
+    public ICommand AllotRoomCommand    { get; }
+    public ICommand RefreshCommand      { get; }
+    public ICommand ToggleMaskCommand   { get; }
 
     // ── Header ────────────────────────────────────────────────────────────────
+
+    private string _schoolName = "Dashboard";
+    public string SchoolName { get => _schoolName; set => SetProperty(ref _schoolName, value); }
 
     private string _currentDate = DateTime.Now.ToString("dddd, dd MMMM yyyy");
     public string CurrentDate { get => _currentDate; set => SetProperty(ref _currentDate, value); }
@@ -69,17 +77,63 @@ public class DashboardViewModel : ObservableObject
 
     // ── Fee stats ─────────────────────────────────────────────────────────────
 
+    private bool _isFeeMasked;
+    public bool IsFeeMasked
+    {
+        get => _isFeeMasked;
+        set
+        {
+            SetProperty(ref _isFeeMasked, value);
+            Preferences.Default.Set("dashboard_fees_masked", value);
+            OnPropertyChanged(nameof(MaskButtonText));
+            NotifyFeeDisplays();
+        }
+    }
+
+    public string MaskButtonText => IsFeeMasked ? "Show" : "Hide";
+
     private string _todayCollection = "₹0";
-    public string TodayCollection { get => _todayCollection; set => SetProperty(ref _todayCollection, value); }
+    public string TodayCollection
+    {
+        get => _todayCollection;
+        set { SetProperty(ref _todayCollection, value); OnPropertyChanged(nameof(TodayCollectionDisplay)); }
+    }
 
     private string _monthCollection = "₹0";
-    public string MonthCollection { get => _monthCollection; set => SetProperty(ref _monthCollection, value); }
+    public string MonthCollection
+    {
+        get => _monthCollection;
+        set { SetProperty(ref _monthCollection, value); OnPropertyChanged(nameof(MonthCollectionDisplay)); }
+    }
 
     private string _totalPending = "₹0";
-    public string TotalPending { get => _totalPending; set => SetProperty(ref _totalPending, value); }
+    public string TotalPending
+    {
+        get => _totalPending;
+        set { SetProperty(ref _totalPending, value); OnPropertyChanged(nameof(TotalPendingDisplay)); }
+    }
 
     private int _defaulterCount;
-    public int DefaulterCount { get => _defaulterCount; set => SetProperty(ref _defaulterCount, value); }
+    public int DefaulterCount
+    {
+        get => _defaulterCount;
+        set { SetProperty(ref _defaulterCount, value); OnPropertyChanged(nameof(DefaulterCountDisplay)); }
+    }
+
+    // Masked-or-real display values
+    private const string Mask = "••••";
+    public string TodayCollectionDisplay  => IsFeeMasked ? Mask : TodayCollection;
+    public string MonthCollectionDisplay  => IsFeeMasked ? Mask : MonthCollection;
+    public string TotalPendingDisplay     => IsFeeMasked ? Mask : TotalPending;
+    public string DefaulterCountDisplay   => IsFeeMasked ? "•••" : DefaulterCount.ToString();
+
+    private void NotifyFeeDisplays()
+    {
+        OnPropertyChanged(nameof(TodayCollectionDisplay));
+        OnPropertyChanged(nameof(MonthCollectionDisplay));
+        OnPropertyChanged(nameof(TotalPendingDisplay));
+        OnPropertyChanged(nameof(DefaulterCountDisplay));
+    }
 
     // ── Load ──────────────────────────────────────────────────────────────────
 
@@ -89,6 +143,10 @@ public class DashboardViewModel : ObservableObject
         CurrentDate = DateTime.Now.ToString("dddd, dd MMMM yyyy");
         try
         {
+            var school = await _db.GetSchoolAsync();
+            if (!string.IsNullOrWhiteSpace(school?.Name))
+                SchoolName = school.Name;
+
             var year = await _db.GetCurrentAcademicYearAsync();
             if (year == null) return;
 

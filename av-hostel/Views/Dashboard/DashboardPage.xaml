@@ -17,7 +17,7 @@
                 <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                     <VerticalStackLayout Grid.Column="0" Spacing="2">
                         <Label
-                            Text="Dashboard"
+                            Text="{Binding SchoolName}"
                             FontSize="22"
                             FontAttributes="Bold"
                             TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
@@ -39,6 +39,86 @@
                             TextColor="{StaticResource Primary}"/>
                     </Border>
                 </Grid>
+
+                <!-- ── Quick Actions ─────────────────────────────────────── -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Quick Actions" Style="{StaticResource SectionTitle}"/>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+
+                        <Border Grid.Column="0"
+                                Style="{StaticResource CardBorder}"
+                                Padding="12,16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NewAdmissionCommand}"/>
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Border
+                                    WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22"
+                                    BackgroundColor="{StaticResource PrimaryContainer}"
+                                    Stroke="Transparent"
+                                    HorizontalOptions="Center">
+                                    <Label Text="+"
+                                           FontSize="22" FontAttributes="Bold"
+                                           TextColor="{StaticResource Primary}"
+                                           HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <Label Text="New Student" FontSize="12"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
+                                       HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                Style="{StaticResource CardBorder}"
+                                Padding="12,16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CollectFeeCommand}"/>
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Border
+                                    WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22"
+                                    BackgroundColor="{StaticResource SuccessLight}"
+                                    Stroke="Transparent"
+                                    HorizontalOptions="Center">
+                                    <Label Text="₹"
+                                           FontSize="20" FontAttributes="Bold"
+                                           TextColor="{StaticResource Success}"
+                                           HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <Label Text="Collect Fee" FontSize="12"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
+                                       HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="2"
+                                Style="{StaticResource CardBorder}"
+                                Padding="12,16">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AllotRoomCommand}"/>
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Border
+                                    WidthRequest="44" HeightRequest="44"
+                                    StrokeShape="RoundRectangle 22"
+                                    BackgroundColor="{StaticResource InfoLight}"
+                                    Stroke="Transparent"
+                                    HorizontalOptions="Center">
+                                    <Label Text="H"
+                                           FontSize="18" FontAttributes="Bold"
+                                           TextColor="{StaticResource Info}"
+                                           HorizontalOptions="Center" VerticalOptions="Center"/>
+                                </Border>
+                                <Label Text="Allot Room" FontSize="12"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
+                                       HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                    </Grid>
+                </VerticalStackLayout>
 
                 <!-- ── Students ──────────────────────────────────────────── -->
                 <VerticalStackLayout Spacing="10">
@@ -146,14 +226,48 @@
 
                 <!-- ── Fees ──────────────────────────────────────────────── -->
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Fees" Style="{StaticResource SectionTitle}"/>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Grid.Column="0" Text="Fees" Style="{StaticResource SectionTitle}" VerticalOptions="Center"/>
+                        <Border Grid.Column="1"
+                                Padding="12,5"
+                                StrokeShape="RoundRectangle 20"
+                                StrokeThickness="1.5"
+                                VerticalOptions="Center">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFeeMasked}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Gray100}"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Gray400}"/>
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsFeeMasked}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent"/>
+                                    <Setter Property="Stroke" Value="{StaticResource Border}"/>
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleMaskCommand}"/>
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding MaskButtonText}"
+                                   FontSize="12"
+                                   FontAttributes="Bold">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsFeeMasked}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource Gray500}"/>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsFeeMasked}" Value="False">
+                                        <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </Grid>
+
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
 
                         <Border Grid.Row="0" Grid.Column="0"
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource SuccessLight}">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding TodayCollection}"
+                                <Label Text="{Binding TodayCollectionDisplay}"
                                        Style="{StaticResource StatValue}"
                                        TextColor="{StaticResource Success}"
                                        FontSize="18"/>
@@ -165,7 +279,7 @@
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource PrimaryContainer}">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding MonthCollection}"
+                                <Label Text="{Binding MonthCollectionDisplay}"
                                        Style="{StaticResource StatValue}"
                                        TextColor="{StaticResource Primary}"
                                        FontSize="18"/>
@@ -177,7 +291,7 @@
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource WarningLight}">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding TotalPending}"
+                                <Label Text="{Binding TotalPendingDisplay}"
                                        Style="{StaticResource StatValue}"
                                        TextColor="{StaticResource Warning}"
                                        FontSize="18"/>
@@ -189,102 +303,10 @@
                                 Style="{StaticResource StatCardBorder}"
                                 BackgroundColor="{StaticResource DangerLight}">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding DefaulterCount}"
+                                <Label Text="{Binding DefaulterCountDisplay}"
                                        Style="{StaticResource StatValue}"
                                        TextColor="{StaticResource Danger}"/>
                                 <Label Text="Defaulters" Style="{StaticResource StatLabel}"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                    </Grid>
-                </VerticalStackLayout>
-
-                <!-- ── Quick Actions ─────────────────────────────────────── -->
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Quick Actions" Style="{StaticResource SectionTitle}"/>
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-
-                        <Border Grid.Column="0"
-                                Style="{StaticResource CardBorder}"
-                                Padding="12,16">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding NewAdmissionCommand}"/>
-                            </Border.GestureRecognizers>
-                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
-                                <Border
-                                    WidthRequest="44" HeightRequest="44"
-                                    StrokeShape="RoundRectangle 22"
-                                    BackgroundColor="{StaticResource PrimaryContainer}"
-                                    Stroke="Transparent"
-                                    HorizontalOptions="Center">
-                                    <Label Text="+"
-                                           FontSize="22"
-                                           FontAttributes="Bold"
-                                           TextColor="{StaticResource Primary}"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center"/>
-                                </Border>
-                                <Label Text="New Student"
-                                       FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
-                                       HorizontalOptions="Center"
-                                       HorizontalTextAlignment="Center"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border Grid.Column="1"
-                                Style="{StaticResource CardBorder}"
-                                Padding="12,16">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding CollectFeeCommand}"/>
-                            </Border.GestureRecognizers>
-                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
-                                <Border
-                                    WidthRequest="44" HeightRequest="44"
-                                    StrokeShape="RoundRectangle 22"
-                                    BackgroundColor="{StaticResource SuccessLight}"
-                                    Stroke="Transparent"
-                                    HorizontalOptions="Center">
-                                    <Label Text="₹"
-                                           FontSize="20"
-                                           FontAttributes="Bold"
-                                           TextColor="{StaticResource Success}"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center"/>
-                                </Border>
-                                <Label Text="Collect Fee"
-                                       FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
-                                       HorizontalOptions="Center"
-                                       HorizontalTextAlignment="Center"/>
-                            </VerticalStackLayout>
-                        </Border>
-
-                        <Border Grid.Column="2"
-                                Style="{StaticResource CardBorder}"
-                                Padding="12,16">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding AllotRoomCommand}"/>
-                            </Border.GestureRecognizers>
-                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
-                                <Border
-                                    WidthRequest="44" HeightRequest="44"
-                                    StrokeShape="RoundRectangle 22"
-                                    BackgroundColor="{StaticResource InfoLight}"
-                                    Stroke="Transparent"
-                                    HorizontalOptions="Center">
-                                    <Label Text="H"
-                                           FontSize="18"
-                                           FontAttributes="Bold"
-                                           TextColor="{StaticResource Info}"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center"/>
-                                </Border>
-                                <Label Text="Allot Room"
-                                       FontSize="12"
-                                       TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource DarkTextSecondary}}"
-                                       HorizontalOptions="Center"
-                                       HorizontalTextAlignment="Center"/>
                             </VerticalStackLayout>
                         </Border>
 
