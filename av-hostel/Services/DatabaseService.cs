@@ -501,6 +501,18 @@ public class DatabaseService
     public Task<int> DeleteHostelAllotmentAsync(HostelAllotment allotment) =>
         Db.DeleteAsync(allotment);
 
+    // ── Reports helpers ───────────────────────────────────────────────────────
+
+    public async Task<List<Section>> GetAllSectionsForYearAsync(int yearId)
+    {
+        var grades   = await GetClassGradesAsync(yearId);
+        var gradeIds = grades.Select(g => g.Id).ToHashSet();
+        var all      = await Db.Table<Section>().ToListAsync();
+        return all.Where(s => gradeIds.Contains(s.ClassGradeId))
+                  .OrderBy(s => s.Name)
+                  .ToList();
+    }
+
     // ── Dashboard stats ───────────────────────────────────────────────────────
 
     public Task<int> GetHostellerCountAsync(int yearId) =>

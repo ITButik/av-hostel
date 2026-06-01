@@ -2,6 +2,7 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:av_hostel"
+             xmlns:conv="clr-namespace:av_hostel.Converters"
              x:Class="av_hostel.App">
     <Application.Resources>
         <ResourceDictionary>
@@ -10,6 +11,8 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/AppStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <conv:InvertBoolConverter    x:Key="InvertBoolConverter"/>
+            <conv:StringNotEmptyConverter x:Key="StringNotEmptyConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
