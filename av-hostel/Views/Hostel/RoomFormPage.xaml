@@ -91,6 +91,14 @@
                     </Grid>
                 </Border>
 
+                <!-- Delete (edit mode only) -->
+                <Button Text="Delete Room"
+                        Style="{StaticResource DangerButton}"
+                        Command="{Binding DeleteCommand}"
+                        IsVisible="{Binding IsEditMode}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        Margin="0,8,0,0"/>
+
                 <BoxView HeightRequest="4" BackgroundColor="Transparent"/>
             </VerticalStackLayout>
         </ScrollView>

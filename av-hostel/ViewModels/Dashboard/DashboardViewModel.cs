@@ -144,8 +144,15 @@ public class DashboardViewModel : ObservableObject
         try
         {
             var school = await _db.GetSchoolAsync();
-            if (!string.IsNullOrWhiteSpace(school?.Name))
-                SchoolName = school.Name;
+
+            // First launch: school not yet configured — show the welcome/setup screen
+            if (string.IsNullOrWhiteSpace(school?.Name))
+            {
+                await Shell.Current.GoToAsync("firstlaunch");
+                return;
+            }
+
+            SchoolName = school.Name;
 
             var year = await _db.GetCurrentAcademicYearAsync();
             if (year == null) return;

@@ -12,12 +12,21 @@ public class RoomFormViewModel : ObservableObject
     public RoomFormViewModel(DatabaseService db)
     {
         _db = db;
-        SaveCommand = new Command(async () => await SaveAsync(), () => !IsBusy);
+        SaveCommand   = new Command(async () => await SaveAsync(),   () => !IsBusy);
+        DeleteCommand = new Command(async () => await DeleteAsync(), () => !IsBusy && IsEditMode);
     }
 
-    public void SetRoomId(int id) => _roomId = id;
+    public void SetRoomId(int id)
+    {
+        _roomId = id;
+        OnPropertyChanged(nameof(IsEditMode));
+        ((Command)DeleteCommand).ChangeCanExecute();
+    }
 
-    public ICommand SaveCommand { get; }
+    public ICommand SaveCommand   { get; }
+    public ICommand DeleteCommand { get; }
+
+    public bool IsEditMode  => _roomId > 0;
 
     // ── Statics ───────────────────────────────────────────────────────────────
 
@@ -53,8 +62,15 @@ public class RoomFormViewModel : ObservableObject
     public bool IsBusy
     {
         get => _isBusy;
-        set { SetProperty(ref _isBusy, value); ((Command)SaveCommand).ChangeCanExecute(); }
+        set
+        {
+            SetProperty(ref _isBusy, value);
+            OnPropertyChanged(nameof(IsNotBusy));
+            ((Command)SaveCommand).ChangeCanExecute();
+            ((Command)DeleteCommand).ChangeCanExecute();
+        }
     }
+    public bool IsNotBusy => !_isBusy;
 
     private string? _statusMessage;
     public string? StatusMessage { get => _statusMessage; set { SetProperty(ref _statusMessage, value); OnPropertyChanged(nameof(HasStatus)); } }
@@ -137,6 +153,45 @@ public class RoomFormViewModel : ObservableObject
         {
             IsSuccess = false;
             StatusMessage = $"Save failed: {ex.Message}";
+        }
+        finally { IsBusy = false; }
+    }
+
+    // ── Delete ────────────────────────────────────────────────────────────────
+
+    private async Task DeleteAsync()
+    {
+        var room = await _db.GetRoomAsync(_roomId);
+        if (room == null) return;
+
+        // Block delete if the room has active occupants
+        var occupied = await _db.GetOccupiedBedCountAsync(_roomId);
+        if (occupied > 0)
+        {
+            await Shell.Current.DisplayAlert(
+                "Cannot Delete",
+                $"Room {room.RoomNumber} has {occupied} active occupant{(occupied == 1 ? "" : "s")}. " +
+                "Please vacate all beds before deleting this room.",
+                "OK");
+            return;
+        }
+
+        var confirmed = await Shell.Current.DisplayAlert(
+            "Delete Room",
+            $"Delete Room {room.RoomNumber} (Floor {room.Floor})? This cannot be undone.",
+            "Delete", "Cancel");
+        if (!confirmed) return;
+
+        IsBusy = true;
+        try
+        {
+            await _db.DeleteRoomAsync(room);
+            await Shell.Current.GoToAsync("..");
+        }
+        catch (Exception ex)
+        {
+            IsSuccess     = false;
+            StatusMessage = $"Delete failed: {ex.Message}";
         }
         finally { IsBusy = false; }
     }

@@ -1,5 +1,6 @@
 using av_hostel.Services;
 using av_hostel.Views.Fees;
+using av_hostel.Views.FirstLaunch;
 using av_hostel.Views.Hostel;
 using av_hostel.Views.Students;
 
@@ -21,6 +22,7 @@ public partial class AppShell : Shell
 
         Routing.RegisterRoute("roomform",         typeof(RoomFormPage));
         Routing.RegisterRoute("allocationform",   typeof(AllocationFormPage));
+        Routing.RegisterRoute("firstlaunch",      typeof(FirstLaunchPage));
 
         _ = LoadSchoolNameAsync();
     }

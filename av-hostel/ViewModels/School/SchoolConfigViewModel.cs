@@ -8,6 +8,7 @@ public class SchoolConfigViewModel : ObservableObject
 {
     private readonly DatabaseService _db;
     private Models.School _school = new();
+    private bool _isFirstLaunch;
 
     public SchoolConfigViewModel(DatabaseService db)
     {
@@ -193,7 +194,8 @@ public class SchoolConfigViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            _school = await _db.GetSchoolAsync() ?? new Models.School();
+            _school        = await _db.GetSchoolAsync() ?? new Models.School();
+            _isFirstLaunch = string.IsNullOrWhiteSpace(_school.Name);
             PopulateFromModel(_school);
 
             var year = await _db.GetCurrentAcademicYearAsync();
@@ -249,11 +251,19 @@ public class SchoolConfigViewModel : ObservableObject
             _school.PinCode = PinCode?.Trim();
 
             await _db.SaveSchoolAsync(_school);
-            ShowStatus("Changes saved successfully.", isError: false);
 
-            // Auto-clear after 3 s
-            await Task.Delay(3000);
-            ClearStatus();
+            if (_isFirstLaunch)
+            {
+                // First-time setup complete — go to dashboard
+                _isFirstLaunch = false;
+                await Shell.Current.GoToAsync("//dashboard");
+            }
+            else
+            {
+                ShowStatus("Changes saved successfully.", isError: false);
+                await Task.Delay(3000);
+                ClearStatus();
+            }
         }
         catch (Exception ex)
         {

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="av_hostel.Views.FirstLaunch.FirstLaunchPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="0">
+
+                <!-- ── Header banner ── -->
+                <Grid BackgroundColor="{StaticResource Primary}" Padding="32,56,32,40">
+                    <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <!-- App icon circle -->
+                        <Border WidthRequest="72" HeightRequest="72"
+                                StrokeShape="RoundRectangle 20"
+                                BackgroundColor="White"
+                                Stroke="Transparent"
+                                HorizontalOptions="Center">
+                            <Label Text="AV"
+                                   FontSize="26" FontAttributes="Bold"
+                                   TextColor="{StaticResource Primary}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"/>
+                        </Border>
+                        <Label Text="AV Hostel"
+                               FontSize="26" FontAttributes="Bold"
+                               TextColor="White"
+                               HorizontalOptions="Center"/>
+                        <Label Text="School &amp; Hostel Management"
+                               FontSize="14"
+                               TextColor="{StaticResource Secondary}"
+                               HorizontalOptions="Center"/>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- ── Welcome text ── -->
+                <VerticalStackLayout Padding="24,28,24,8" Spacing="4">
+                    <Label Text="Welcome!"
+                           FontSize="20" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                    <Label Text="How would you like to get started?"
+                           FontSize="14"
+                           TextColor="{StaticResource TextSecondary}"/>
+                </VerticalStackLayout>
+
+                <!-- ── Option cards ── -->
+                <VerticalStackLayout Padding="16,12" Spacing="14">
+
+                    <!-- Option 1: Import Backup -->
+                    <Border Style="{StaticResource CardBorder}" Padding="20">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ImportBackupCommand}"/>
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="56,*" ColumnSpacing="16">
+                            <Border Grid.Column="0"
+                                    WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{StaticResource InfoLight}"
+                                    Stroke="Transparent">
+                                <Label Text="↓"
+                                       FontSize="22" FontAttributes="Bold"
+                                       TextColor="{StaticResource Info}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label Text="Import Existing Data"
+                                       FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                <Label Text="Restore from a backup file to pick up exactly where you left off on another device."
+                                       FontSize="13"
+                                       TextColor="{StaticResource TextSecondary}"
+                                       LineBreakMode="WordWrap"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- Option 2: Start Fresh -->
+                    <Border Padding="20"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="2"
+                            BackgroundColor="{StaticResource PrimaryContainer}"
+                            Stroke="{StaticResource Primary}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding StartFreshCommand}"/>
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="56,*" ColumnSpacing="16">
+                            <Border Grid.Column="0"
+                                    WidthRequest="52" HeightRequest="52"
+                                    StrokeShape="RoundRectangle 14"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    Stroke="Transparent">
+                                <Label Text="+"
+                                       FontSize="26" FontAttributes="Bold"
+                                       TextColor="White"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                <Label Text="Set Up Fresh"
+                                       FontSize="16" FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}"/>
+                                <Label Text="Configure your school details and start using the app from scratch."
+                                       FontSize="13"
+                                       TextColor="{StaticResource PrimaryDark}"
+                                       LineBreakMode="WordWrap"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ── Status / busy bar ── -->
+        <Grid Grid.Row="1"
+              IsVisible="{Binding HasStatus}"
+              Padding="16,10"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <BoxView Grid.Column="0"
+                         WidthRequest="8" HeightRequest="8"
+                         CornerRadius="4" VerticalOptions="Center">
+                    <BoxView.Triggers>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsError}" Value="True">
+                            <Setter Property="Color" Value="{StaticResource Danger}"/>
+                        </DataTrigger>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsError}" Value="False">
+                            <Setter Property="Color" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </BoxView.Triggers>
+                </BoxView>
+                <Label Grid.Column="1" Text="{Binding StatusMessage}"
+                       FontSize="13" VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsError}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource Danger}"/>
+                        </DataTrigger>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsError}" Value="False">
+                            <Setter Property="TextColor" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <ActivityIndicator Grid.Column="2"
+                                   IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}"
+                                   WidthRequest="20" HeightRequest="20"
+                                   VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>
