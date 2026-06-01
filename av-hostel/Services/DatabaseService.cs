@@ -50,7 +50,7 @@ public class DatabaseService
             {
                 Name = "Administrator",
                 Email = "admin@avhostel.edu",
-                PasswordHash = "changeme",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123", workFactor: 10),
                 Role = UserRole.Admin,
                 IsActive = true
             });
@@ -490,6 +490,39 @@ public class DatabaseService
 
     public Task<int> DeleteHostelAllotmentAsync(HostelAllotment allotment) =>
         Db.DeleteAsync(allotment);
+
+    // ── Dashboard stats ───────────────────────────────────────────────────────
+
+    public Task<int> GetHostellerCountAsync(int yearId) =>
+        Db.Table<Student>()
+          .Where(s => s.AcademicYearId == yearId && s.IsActive && s.IsHostelResident)
+          .CountAsync();
+
+    public Task<int> GetDayScholarCountAsync(int yearId) =>
+        Db.Table<Student>()
+          .Where(s => s.AcademicYearId == yearId && s.IsActive && !s.IsHostelResident)
+          .CountAsync();
+
+    public async Task<int> GetNewAdmissionsThisMonthAsync(int yearId)
+    {
+        var now = DateTime.Now;
+        var list = await Db.Table<Student>()
+                            .Where(s => s.AcademicYearId == yearId && s.IsActive)
+                            .ToListAsync();
+        return list.Count(s => s.AdmissionDate.Year == now.Year && s.AdmissionDate.Month == now.Month);
+    }
+
+    public Task<int> GetTotalRoomCountAsync() =>
+        Db.Table<Room>().Where(r => r.IsActive).CountAsync();
+
+    public async Task<int> GetTotalBedCapacityAsync()
+    {
+        var rooms = await Db.Table<Room>().Where(r => r.IsActive).ToListAsync();
+        return rooms.Sum(r => r.Capacity);
+    }
+
+    public Task<int> GetOccupiedBedsTotalAsync() =>
+        Db.Table<HostelAllotment>().Where(a => a.IsActive).CountAsync();
 
     // ── Users ─────────────────────────────────────────────────────────────────
 
