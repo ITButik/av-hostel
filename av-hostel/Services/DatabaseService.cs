@@ -7,8 +7,12 @@ public class DatabaseService
 {
     private SQLiteAsyncConnection? _db;
 
+    public const int CurrentSchemaVersion = 1;
+
     private static readonly string DbPath =
         Path.Combine(FileSystem.AppDataDirectory, "avhostel.db3");
+
+    public static string DbFilePath => DbPath;
 
     // ── Initialisation ────────────────────────────────────────────────────────
 
@@ -38,6 +42,12 @@ public class DatabaseService
         await _db.CreateTableAsync<Room>();
         await _db.CreateTableAsync<HostelAllotment>();
         await _db.CreateTableAsync<User>();
+        await _db.CreateTableAsync<SchemaInfo>();
+        await _db.CreateTableAsync<AuditLog>();
+
+        // Stamp schema version on first create
+        if (await _db.Table<SchemaInfo>().CountAsync() == 0)
+            await _db.InsertAsync(new SchemaInfo { Id = 1, Version = CurrentSchemaVersion });
     }
 
     private async Task SeedAsync()
@@ -543,4 +553,90 @@ public class DatabaseService
 
     public Task<int> DeleteUserAsync(User user) =>
         Db.DeleteAsync(user);
+
+    // ── Backup & Restore ──────────────────────────────────────────────────────
+
+    public async Task CloseAndResetAsync()
+    {
+        if (_db is null) return;
+        await _db.CloseAsync();
+        _db = null;
+    }
+
+    public Task WriteAuditLogAsync(string action, string? details = null) =>
+        Db.InsertAsync(new AuditLog { Action = action, Details = details, Timestamp = DateTime.Now });
+
+    public async Task<List<AuditLog>> GetRecentAuditLogsAsync(int limit = 8)
+    {
+        var list = await Db.Table<AuditLog>()
+                            .OrderByDescending(a => a.Timestamp)
+                            .ToListAsync();
+        return list.Take(limit).ToList();
+    }
+
+    public static Task<long> GetDbFileSizeAsync()
+    {
+        try { return Task.FromResult(new FileInfo(DbFilePath).Length); }
+        catch { return Task.FromResult(0L); }
+    }
+
+    // Validates a candidate .db file for import.
+    // Returns (true, "") on success or (false, errorMessage) on failure.
+    public async Task<(bool Success, string Error)> ValidateImportAsync(string filePath)
+    {
+        SQLiteAsyncConnection? tempDb = null;
+        try
+        {
+            // ReadOnly only — no SharedCache (SharedCache + ReadOnly can be unreliable on Android)
+            tempDb = new SQLiteAsyncConnection(filePath, SQLiteOpenFlags.ReadOnly);
+
+            // Check schema version table exists and version matches
+            SchemaInfo? info;
+            try
+            {
+                info = await tempDb.Table<SchemaInfo>().FirstOrDefaultAsync();
+            }
+            catch
+            {
+                return (false, "Not a valid AV Hostel backup file (schema version info not found).");
+            }
+
+            if (info == null)
+                return (false, "Not a valid AV Hostel backup file (schema version record missing).");
+
+            if (info.Version != CurrentSchemaVersion)
+                return (false,
+                    $"Schema version mismatch: backup is v{info.Version}, app requires v{CurrentSchemaVersion}.");
+
+            // Verify required tables are present — names must match [Table("...")] attributes in models
+            foreach (var table in new[]
+                { "Students", "Users", "AcademicYears", "Rooms", "FeeCategories",
+                  "FeeStructures", "FeeTransactions", "HostelAllotments" })
+            {
+                try
+                {
+                    await tempDb.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM [{table}] LIMIT 1");
+                }
+                catch
+                {
+                    return (false, $"Invalid backup: required table '{table}' not found.");
+                }
+            }
+
+            return (true, string.Empty);
+        }
+        catch (SQLiteException)
+        {
+            return (false, "File is not a valid SQLite database. It may be corrupted or in the wrong format.");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Could not read backup file: {ex.Message}");
+        }
+        finally
+        {
+            if (tempDb is not null)
+                await tempDb.CloseAsync();
+        }
+    }
 }

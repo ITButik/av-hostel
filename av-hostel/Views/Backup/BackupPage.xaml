@@ -6,167 +6,216 @@
     Title="Backup &amp; Restore"
     BackgroundColor="{AppThemeBinding Light={StaticResource Background}, Dark={StaticResource DarkBackground}}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16" Spacing="24">
+    <Grid RowDefinitions="*,Auto">
 
-            <!-- Last Backup Status -->
-            <Border Style="{StaticResource CardBorder}" Padding="20">
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Grid.Column="0"
-                               Text="Backup Status"
-                               Style="{StaticResource SectionTitle}"/>
-                        <Border Grid.Column="1" Style="{StaticResource BadgeSuccess}" VerticalOptions="Center">
-                            <Label Text="Up to date" Style="{StaticResource BadgeTextSuccess}"/>
-                        </Border>
-                    </Grid>
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="16" Spacing="20">
 
-                    <BoxView Style="{StaticResource Divider}"/>
-
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="10">
-                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
-                            <Label Text="Last Backup" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="31 May 2026, 6:00 AM"
-                                   FontSize="14" FontAttributes="Bold"
+                <!-- DB Info Card -->
+                <Border Style="{StaticResource CardBorder}" Padding="16">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="14" ColumnSpacing="16">
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="3">
+                            <Label Text="Database Size"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="{Binding DbSizeDisplay}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
                         </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
-                            <Label Text="Backup Size" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="4.2 MB"
-                                   FontSize="14" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
-                            <Label Text="Backup Location" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="Local Storage"
-                                   FontSize="14" FontAttributes="Bold"
-                                   TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
-                            <Label Text="Records" FontSize="12" TextColor="{StaticResource TextSecondary}"/>
-                            <Label Text="245 students, 1,240 fees"
-                                   FontSize="14" FontAttributes="Bold"
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="3">
+                            <Label Text="Last Export"
+                                   FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"/>
+                            <Label Text="{Binding LastExportDisplay}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
                         </VerticalStackLayout>
                     </Grid>
+                </Border>
+
+                <!-- Export Section -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Export" Style="{StaticResource SectionTitle}"/>
+                    <Border Style="{StaticResource CardBorder}" Padding="16">
+                        <VerticalStackLayout Spacing="12">
+                            <Label
+                                Text="Export Database"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                            <Label
+                                Text="Creates a copy of the entire database and opens the share sheet so you can save it to Google Drive, WhatsApp, email, or any other app."
+                                FontSize="13"
+                                TextColor="{StaticResource TextSecondary}"/>
+                            <Button
+                                Text="Export &amp; Share"
+                                Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ExportCommand}"
+                                IsEnabled="{Binding IsNotBusy}"
+                                HorizontalOptions="Start"
+                                WidthRequest="160"/>
+                        </VerticalStackLayout>
+                    </Border>
                 </VerticalStackLayout>
-            </Border>
 
-            <!-- Backup Actions -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Backup" Style="{StaticResource SettingsGroupTitle}"/>
-                <Border Style="{StaticResource CardBorder}" Padding="0">
-                    <VerticalStackLayout>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,16">
-                            <VerticalStackLayout Grid.Column="0" Spacing="3">
-                                <Label Text="Backup Now" Style="{StaticResource SettingsItemLabel}" FontAttributes="Bold"/>
-                                <Label Text="Create a full backup of all data" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Button Grid.Column="1"
-                                    Text="Backup"
-                                    VerticalOptions="Center"
-                                    HeightRequest="38"
-                                    WidthRequest="90"
-                                    FontSize="13"
-                                    CornerRadius="8"
-                                    Padding="0"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Auto Backup" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="Daily at 6:00 AM" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Switch Grid.Column="1" IsToggled="True" VerticalOptions="Center"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Backup Schedule" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="Daily" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Keep Backups For" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="30 days" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
-                    </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
-
-            <!-- Restore Actions -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Restore" Style="{StaticResource SettingsGroupTitle}"/>
-                <Border Style="{StaticResource CardBorder}" Padding="0">
-                    <VerticalStackLayout>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,16">
-                            <VerticalStackLayout Grid.Column="0" Spacing="3">
-                                <Label Text="Restore from Backup" Style="{StaticResource SettingsItemLabel}" FontAttributes="Bold"/>
-                                <Label Text="Select a backup file to restore data" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Button Grid.Column="1"
-                                    Text="Restore"
-                                    Style="{StaticResource OutlineButton}"
-                                    VerticalOptions="Center"
-                                    HeightRequest="38"
-                                    WidthRequest="90"
-                                    FontSize="13"
-                                    Padding="0"/>
-                        </Grid>
-
-                        <BoxView Style="{StaticResource Divider}" Margin="16,0"/>
-
-                        <Grid ColumnDefinitions="*,Auto" Padding="16,14">
-                            <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                <Label Text="Browse Backup Files" Style="{StaticResource SettingsItemLabel}"/>
-                                <Label Text="View all available backup files" Style="{StaticResource SettingsItemSubLabel}"/>
-                            </VerticalStackLayout>
-                            <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextTertiary}" VerticalOptions="Center"/>
-                        </Grid>
-
-                    </VerticalStackLayout>
-                </Border>
-            </VerticalStackLayout>
-
-            <!-- Danger Zone -->
-            <VerticalStackLayout Spacing="10">
-                <Label Text="Danger Zone" Style="{StaticResource SettingsGroupTitle}" TextColor="{StaticResource Danger}"/>
-                <Border BackgroundColor="{StaticResource DangerLight}"
-                        Stroke="{StaticResource Danger}"
+                <!-- Import Section -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Import" Style="{StaticResource SectionTitle}"/>
+                    <Border
+                        BackgroundColor="{StaticResource WarningLight}"
+                        Stroke="{StaticResource Warning}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
                         Padding="16">
-                    <VerticalStackLayout Spacing="12">
-                        <Label Text="Reset All Data"
-                               FontSize="15" FontAttributes="Bold"
-                               TextColor="{StaticResource Danger}"/>
-                        <Label Text="This will permanently delete all students, fees, and hostel records. This action cannot be undone."
-                               FontSize="12"
-                               TextColor="{StaticResource DangerDark}"/>
-                        <Button Text="Reset All Data"
-                                Style="{StaticResource DangerButton}"
-                                HorizontalOptions="Start"/>
-                    </VerticalStackLayout>
-                </Border>
+                        <VerticalStackLayout Spacing="12">
+                            <Label
+                                Text="Import Backup File"
+                                FontSize="15"
+                                FontAttributes="Bold"
+                                TextColor="{StaticResource Warning}"/>
+                            <Label
+                                Text="Selecting a backup will permanently REPLACE all current data — students, fees, hostel records, and settings. Only import a file exported from this app."
+                                FontSize="13"
+                                TextColor="{StaticResource WarningDark}"/>
+                            <Button
+                                Text="Choose Backup File"
+                                Style="{StaticResource OutlineButton}"
+                                Command="{Binding ImportCommand}"
+                                IsEnabled="{Binding IsNotBusy}"
+                                HorizontalOptions="Start"
+                                WidthRequest="180"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Recent Activity -->
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Recent Activity" Style="{StaticResource SectionTitle}"/>
+
+                    <!-- Empty state -->
+                    <Border Style="{StaticResource CardBorder}" Padding="24" IsVisible="{Binding HasActivity, Converter={StaticResource InvertBoolConverter}}">
+                        <Label
+                            Text="No backup or restore activity yet."
+                            FontSize="13"
+                            TextColor="{StaticResource TextTertiary}"
+                            HorizontalOptions="Center"
+                            HorizontalTextAlignment="Center"/>
+                    </Border>
+
+                    <!-- Activity list -->
+                    <Border Style="{StaticResource CardBorder}" Padding="0" IsVisible="{Binding HasActivity}">
+                        <VerticalStackLayout
+                            BindableLayout.ItemsSource="{Binding ActivityLog}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="44,*" Padding="16,12" ColumnSpacing="12">
+                                        <!-- Icon -->
+                                        <Border Grid.Column="0"
+                                                WidthRequest="36" HeightRequest="36"
+                                                StrokeShape="RoundRectangle 18"
+                                                Stroke="Transparent"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsExport}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource SuccessLight}"/>
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsExport}" Value="False">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource InfoLight}"/>
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                HorizontalOptions="Center"
+                                                VerticalOptions="Center">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsExport}" Value="True">
+                                                        <Setter Property="Text" Value="↑"/>
+                                                        <Setter Property="TextColor" Value="{StaticResource Success}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsExport}" Value="False">
+                                                        <Setter Property="Text" Value="↓"/>
+                                                        <Setter Property="TextColor" Value="{StaticResource Info}"/>
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                        </Border>
+
+                                        <!-- Details -->
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label
+                                                Text="{Binding Action}"
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource DarkTextPrimary}}"/>
+                                            <Label
+                                                Text="{Binding Details}"
+                                                FontSize="12"
+                                                TextColor="{StaticResource TextSecondary}"
+                                                LineBreakMode="TailTruncation"/>
+                                            <Label
+                                                Text="{Binding TimeDisplay}"
+                                                FontSize="11"
+                                                TextColor="{StaticResource TextTertiary}"/>
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="16" BackgroundColor="Transparent"/>
+
             </VerticalStackLayout>
+        </ScrollView>
 
-            <BoxView HeightRequest="8" BackgroundColor="Transparent"/>
+        <!-- Status bar + busy indicator -->
+        <Grid Grid.Row="1"
+              IsVisible="{Binding IsStatusVisible}"
+              Padding="16,10"
+              BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource DarkSurface}}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <!-- Coloured dot -->
+                <BoxView Grid.Column="0"
+                         WidthRequest="8" HeightRequest="8"
+                         CornerRadius="4"
+                         VerticalOptions="Center">
+                    <BoxView.Triggers>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsSuccess}" Value="True">
+                            <Setter Property="Color" Value="{StaticResource Success}"/>
+                        </DataTrigger>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding IsSuccess}" Value="False">
+                            <Setter Property="Color" Value="{StaticResource Danger}"/>
+                        </DataTrigger>
+                    </BoxView.Triggers>
+                </BoxView>
 
-        </VerticalStackLayout>
-    </ScrollView>
+                <Label Grid.Column="1"
+                       Text="{Binding StatusMessage}"
+                       FontSize="13"
+                       VerticalOptions="Center">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSuccess}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource Success}"/>
+                        </DataTrigger>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSuccess}" Value="False">
+                            <Setter Property="TextColor" Value="{StaticResource Danger}"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
 
+                <ActivityIndicator Grid.Column="2"
+                                   IsRunning="{Binding IsBusy}"
+                                   IsVisible="{Binding IsBusy}"
+                                   Color="{StaticResource Primary}"
+                                   WidthRequest="20" HeightRequest="20"
+                                   VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+    </Grid>
 </ContentPage>
